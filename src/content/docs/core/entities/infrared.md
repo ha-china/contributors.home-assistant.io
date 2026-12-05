@@ -1,19 +1,19 @@
 ---
-title: 红外实体
-description: 在集成之间共享红外硬件，让一个集成负责收发信号，另一个集成知道这些信号的含义。
+title: Infrared entity
+description: Share infrared hardware between integrations, so one integration sends and receives the signals and another one knows what they mean.
 sidebarLabel: Infrared
 sidebarGroup: Remotes and signals
 ---
 
-红外（infrared）域将红外控制一分为二。一些集成（integration）拥有硬件：例如带有红外 LED 或红外接收器的 ESPHome 开发板或 Broadlink 集线器。另一些集成则了解设备（device）：哪些代码可以打开 Dyson 风扇，或切换 Edifier 音箱的输入源。有了红外域作为中间层，设备集成可以搭配任何红外硬件工作，而硬件集成也无须了解任何具体设备。
+The infrared domain splits infrared control in two. Some integrations own the hardware: an ESPHome board or a Broadlink hub with an IR LED or an IR receiver. Other integrations know a device: which codes turn on a Dyson fan, or switch the input of an Edifier speaker. With the infrared domain in between, a device integration works with any IR hardware, and a hardware integration does not have to know a single device.
 
-共有三种角色：
+There are three roles:
 
-- **发射器（emitter）集成** 拥有发送红外信号的硬件。它们提供基于 `InfraredEmitterEntity` 的实体。
-- **接收器（receiver）集成** 拥有接收红外信号的硬件。它们提供基于 `InfraredReceiverEntity` 的实体。
-- **消费者（consumer）集成** 了解设备及其代码。它们不创建红外实体，而是创建常规实体，例如[按钮](/core/entities/button/)、[风扇](/core/entities/fan/)或[媒体播放器](/core/entities/media-player/)，并通过用户（通常在配置流程中）选择的发射器或接收器进行发送或接收。
+- **Emitter integrations** own hardware that sends IR signals. They provide an entity based on `InfraredEmitterEntity`.
+- **Receiver integrations** own hardware that picks up IR signals. They provide an entity based on `InfraredReceiverEntity`.
+- **Consumer integrations** know a device and its codes. They do not create infrared entities. They create regular entities, like a [button](/core/entities/button/), a [fan](/core/entities/fan/), or a [media player](/core/entities/media-player/), and send or receive through an emitter or receiver the user picked, usually in the config flow.
 
-各角色如何通过红外域连接：
+How the roles connect through the infrared domain:
 
 ```mermaid
 flowchart TB
@@ -31,29 +31,29 @@ flowchart TB
     Hardware -->|"implement"| Bases
 ```
 
-所有内容都位于 `homeassistant.components.infrared` 中。命令本身来自 [`infrared-protocols`](https://github.com/home-assistant-libs/infrared-protocols) 库。对于射频信号的相同模式，请参见[射频实体](/core/entities/radio-frequency/)。
+Everything lives in `homeassistant.components.infrared`. The commands themselves come from the [`infrared-protocols`](https://github.com/home-assistant-libs/infrared-protocols) library. For the same pattern with radio signals, see the [radio frequency entity](/core/entities/radio-frequency/).
 
-## 属性
+## Properties
 
-红外实体没有需要实现的自身属性。每个实体都具有的通用属性请参见[实体类](/core/entities/entity-class/)。
+Infrared entities have no properties of their own to implement. The generic properties every entity has are on [the entity class](/core/entities/entity-class/).
 
-基类会为你设置一些内容：
+The base classes set a few things for you:
 
-| 名称 | 值 | 描述 |
+| Name | Value | Description |
 | --- | --- | --- |
 | `device_class` | `InfraredDeviceClass.EMITTER` or `InfraredDeviceClass.RECEIVER` | Set by the base class. An entity without a name is named after its device class. |
 | `should_poll` | `False` | Infrared entities never poll. |
 | `state` | Final | The time of the last command sent, or of the last signal a subscriber recognized. See [States](#states). |
 
-两个基类都继承自 `RestoreEntity`，因此最后一次的时间戳能够在重启后保留。
+Both base classes extend `RestoreEntity`, so the last timestamp survives a restart.
 
-## 支持的功能
+## Supported features
 
-红外实体没有支持的功能。一个实体要么是发射器，要么是接收器。如果你的硬件两者都能做，请分别创建一个实体。
+Infrared entities have no supported features. An entity is either an emitter or a receiver. If your hardware does both, create one entity of each.
 
-## 发射器
+## Emitter
 
-实现 `async_send_command`。它接收一个 `InfraredCommand`（`infrared-protocols` 的 `Command` 基类，由红外域重新导出），并且必须将其发送出去，失败时抛出 `HomeAssistantError`。所需的一切都在命令上：`modulation` 是以赫兹为单位的载波频率，`get_raw_timings()` 返回以微秒为单位的时序（正值表示脉冲，负值表示间隔）。
+Implement `async_send_command`. It receives an `InfraredCommand` (the `Command` base class of `infrared-protocols`, re-exported by the infrared domain) and must send it, or raise `HomeAssistantError` when that fails. Everything you need is on the command: `modulation` is the carrier frequency in Hz, and `get_raw_timings()` returns the timings in microseconds (positive values are pulses, negative values are spaces).
 
 ```python
 class MyInfraredEmitter(InfraredEmitterEntity):
@@ -61,9 +61,9 @@ class MyInfraredEmitter(InfraredEmitterEntity):
         """Send an IR command."""
 ```
 
-不要从其他代码中调用此方法。消费者通过 `async_send_command` 辅助函数进行操作，该函数会验证实体、传递上下文，并在发送成功后更新状态。
+Do not call this method from other code. Consumers go through the `async_send_command` helper, which validates the entity, passes the context, and updates the state after a successful send.
 
-## 接收器
+## Receiver
 
 There is no method to implement on a receiver. When your hardware picks up a signal, hand it to the base class with `_handle_received_signal`. The base class calls every subscriber, and only updates the state if at least one of them recognized the signal.
 
@@ -75,44 +75,44 @@ class MyInfraredReceiver(InfraredReceiverEntity):
         self._handle_received_signal(InfraredReceivedSignal(timings=timings))
 ```
 
-`InfraredReceivedSignal` 包含 `timings`（一个 `int` 列表）和可选的 `modulation`。请从事件循环中调用 `_handle_received_signal`。
+`InfraredReceivedSignal` holds `timings` (a list of `int`) and an optional `modulation`. Call `_handle_received_signal` from the event loop.
 
-## 消费者辅助函数
+## Consumer helpers
 
-消费者从不持有红外实体的引用。它们通过实体 ID（或注册表 ID）以及以下辅助函数进行操作：
+Consumers never hold a reference to an infrared entity. They work with entity IDs (or registry IDs) and these helpers:
 
-| 辅助函数 | 描述 |
+| Helper | Description |
 | --- | --- |
 | `async_get_emitters(hass)` | The entity IDs of all emitter entities. Use it to offer a choice in your config flow. |
 | `async_get_receivers(hass)` | The entity IDs of all receiver entities. |
 | `async_send_command(hass, entity_id_or_uuid, command, context=None)` | Sends a command through an emitter. Raises `HomeAssistantError` when the infrared domain is not loaded or the emitter does not exist. |
 | `async_subscribe_receiver(hass, entity_id_or_uuid, signal_callback)` | Calls `signal_callback` with an `InfraredReceivedSignal` for every signal. The callback returns `True` if it recognized the signal, and `False` otherwise. Returns a callback to unsubscribe. Raises `HomeAssistantError` when the infrared domain is not loaded or the receiver does not exist. |
 
-大多数消费者不需要直接使用这些辅助函数，因为有两个基类会替它们完成工作：
+Most consumers do not need the helpers directly, because two base classes do the work for them:
 
 - `InfraredEmitterConsumerEntity`: set `_infrared_emitter_entity_id`, then call `await self._send_command(command)`. The entity is only available while the emitter is, and the context of the action is passed on.
 - `InfraredReceiverConsumerEntity`: set `_infrared_receiver_entity_id` and implement the `_handle_signal(signal)` callback. Return `True` if the signal is a frame meant for your device, even if it doesn't change the state of your entity, and `False` otherwise, like for a frame from another device or protocol. The base class subscribes while the receiver is available, and unsubscribes when it goes away or the entity is removed.
 
-将它们混入（mixin）到你平台的实体类之前，例如 `class MyButton(InfraredEmitterConsumerEntity, ButtonEntity)`。当你重写 `_async_infrared_availability_changed` 以响应可用性变化时，请先调用 `super()`。
+Mix them in before the entity class of your platform, like `class MyButton(InfraredEmitterConsumerEntity, ButtonEntity)`. When you override `_async_infrared_availability_changed` to react to availability, call `super()` first.
 
 > [!NOTE]
-> `InfraredEntity` 和 `InfraredEntityDescription` 是发射器类的已弃用别名，将在 Home Assistant 2027.6 中停止工作。请使用 `InfraredEmitterEntity` 和 `InfraredEmitterEntityDescription`。
+> `InfraredEntity` and `InfraredEntityDescription` are deprecated aliases of the emitter classes, and stop working in Home Assistant 2027.6. Use `InfraredEmitterEntity` and `InfraredEmitterEntityDescription`.
 
-## 方法
+## Methods
 
-| 角色 | 方法 | 描述 |
+| Role | Method | Description |
 | --- | --- | --- |
 | Emitter | `async_send_command(command)` | Required. Send the command to the hardware. There is no sync variant. |
 | Receiver | none | Call `_handle_received_signal(signal)` when a signal arrives. |
 | Receiver consumer | `_handle_signal(signal)` | Required. A callback that handles a received signal. Returns `True` if it recognized the signal, and `False` otherwise. |
 
-## 状态
+## States
 
 The state of an emitter is the time the last command was sent. The state of a receiver is the time of the last signal that a subscriber recognized. Signals that no subscriber recognizes don't change it. Both are ISO 8601 timestamps with milliseconds, like `2026-10-10T08:15:00.123+00:00`, or `unknown` before the first one. The state is final: the base classes manage it.
 
-## 示例
+## Example
 
-一个消费者按钮，通过用户在配置流程中选择的发射器打开电视。
+A consumer button that turns on a TV through an emitter the user picked in the config flow.
 
 ```python
 from infrared_protocols.commands.nec import NECCommand

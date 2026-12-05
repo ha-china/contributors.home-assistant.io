@@ -1,14 +1,14 @@
 ---
-title: 卡片编辑器与卡片选择器
-description: 为你的自定义卡片提供可视化编辑器、合理的默认配置，并在卡片选择器及其建议中占有一席之地。
+title: Card editor and picker
+description: Give your custom card a visual editor, a sensible default configuration, and a place in the card picker and its suggestions.
 order: 3
 ---
 
-人们期望无需编写 YAML 就能添加和设置卡片。你的自定义卡片也可以参与其中：它可以出现在卡片选择器中、以一个可用的配置起步，并拥有可视化编辑器。
+People expect to add and set up a card without writing YAML. Your custom card can take part in that: it can show up in the card picker, start with a working configuration, and have a visual editor.
 
-## 出现在卡片选择器中
+## Show up in the card picker
 
-在你的模块中向 `window.customCards` 添加一个条目：
+Add an entry to `window.customCards` in your module:
 
 ```js
 window.customCards = window.customCards || [];
@@ -21,16 +21,16 @@ window.customCards.push({
 });
 ```
 
-| 键 | 必需 | 含义 |
+| Key | Required | Meaning |
 | --- | --- | --- |
-| `type` | 是 | 你的卡片的标签名，不带 `custom:`。 |
-| `name` | | 在选择器中显示的名称。 |
-| `description` | | 名称下方的一段简短描述。 |
-| `preview` | | 在选择器中显示卡片的实时预览。默认为 `false`。 |
-| `documentationURL` | | 在卡片编辑器中添加一个帮助链接。 |
-| `getEntitySuggestion` | | 为某个实体（entity）建议你的卡片。见下文。 |
+| `type` | Yes | The tag name of your card, without `custom:`. |
+| `name` | | The name in the picker. |
+| `description` | | A short description below the name. |
+| `preview` | | Show a live preview of the card in the picker. Defaults to `false`. |
+| `documentationURL` | | Adds a help link to the card editor. |
+| `getEntitySuggestion` | | Suggest your card for an entity. See below. |
 
-你的卡片会出现在选择器中一个专门展示社区卡片的区域。
+Your cards appear in the picker in a section for community cards.
 
 There is no key for an image or an icon. With `preview: true`, the picker shows your card itself. Without it, the picker shows the `description`.
 
@@ -40,7 +40,7 @@ Screen readers announce your tile in the picker by its `name`, or by its `type` 
 
 ## A default configuration
 
-当有人选择了你的卡片时，Home Assistant 会向静态方法 `getStubConfig()` 请求一个起始配置。返回时不带 `type`：
+When someone picks your card, Home Assistant asks the static `getStubConfig()` for a configuration to start with. Return it without the `type`:
 
 ```js
 static getStubConfig(hass, entities, entitiesFallback) {
@@ -49,11 +49,11 @@ static getStubConfig(hass, entities, entitiesFallback) {
 }
 ```
 
-`entities` 包含尚未添加到仪表盘（dashboard）的实体，`entitiesFallback` 则包含已添加的实体。两者都会排除不可用或未知的实体，因此任一列表都可能为空：请保留一个后备选项，例如示例中的 `sun.sun`。如果没有 `getStubConfig()`，卡片将仅以其类型启动。
+`entities` holds the entities that are not on the dashboard yet, and `entitiesFallback` the ones that are. Both leave out entities that are unavailable or unknown, so either list can be empty: keep a fallback, like `sun.sun` in the example. Without `getStubConfig()`, the card starts with only its type.
 
-## 为实体建议你的卡片
+## Suggest your card for an entity
 
-当有人在卡片选择器中选择一个实体时，Home Assistant 会为该实体建议一些卡片。你的卡片可以加入这些建议，在内置卡片下方的一个社区卡片区域中展示，方法是在其 `window.customCards` 条目上提供 `getEntitySuggestion`：
+When someone picks an entity in the card picker, Home Assistant suggests cards for it. Your card can join those suggestions, in a section for community cards below the built-in ones, with `getEntitySuggestion` on its `window.customCards` entry:
 
 ```js
 getEntitySuggestion: (hass, entityId) => {
@@ -66,16 +66,16 @@ getEntitySuggestion: (hass, entityId) => {
 },
 ```
 
-当你的卡片不适合该实体时返回 `null`，否则返回一条建议，或针对多个变体返回一个建议列表。一条建议包含：
+Return `null` when your card does not fit the entity, one suggestion, or a list of them for several variants. A suggestion has:
 
-- `config`（必需）：卡片的配置，包括带 `custom:` 的类型。
-- `label`：该变体的简短名称，显示在卡片名称之后。仅在返回多条建议时才设置它。
+- `config` (required): the configuration of the card, including the type with `custom:`.
+- `label`: a short name for the variant, shown after the name of the card. Only set it when you return more than one.
 
-只在有意义的地方建议你的卡片。请检查实体的域名（domain）、设备类（device class）或支持的功能特性。为每个实体都建议的卡片会让选择器对所有人来说都很嘈杂。
+Only suggest your card where it makes sense. Check the domain, the device class, or the supported features of the entity. A card suggested for every entity makes the picker noisy for everyone.
 
-## 基于表单的可视化编辑器
+## A visual editor with a form
 
-对于大多数卡片，一个表单就足够了。从静态方法 `getConfigForm()` 返回一个 schema，Home Assistant 就会使用与内置卡片相同的控件来渲染表单：
+For most cards, a form is enough. Return a schema from the static `getConfigForm()`, and Home Assistant renders the form with the same controls as the built-in cards:
 
 ```js
 static getConfigForm() {
@@ -113,47 +113,47 @@ static getConfigForm() {
 }
 ```
 
-| 键 | 必需 | 含义 |
+| Key | Required | Meaning |
 | --- | --- | --- |
-| `schema` | 是 | 表单的字段。 |
-| `computeLabel(schema, localize)` | | 返回字段的标签。返回 `undefined` 则使用默认值：Home Assistant 知道诸如 `entity` 等常见名称的标签。 |
-| `computeHelper(schema, localize)` | | 返回一段较长的帮助文本，显示在字段下方。 |
-| `assertConfig(config)` | | 在每次更改时调用。抛出错误即可关闭可视化编辑器，例如当有人编写了表单无法显示的 YAML 时。一旦错误消失，可视化编辑器会重新可用。 |
+| `schema` | Yes | The fields of the form. |
+| `computeLabel(schema, localize)` | | Returns the label of a field. Return `undefined` for the default: Home Assistant knows labels for common names like `entity`. |
+| `computeHelper(schema, localize)` | | Returns a longer help text, shown below a field. |
+| `assertConfig(config)` | | Called on every change. Throw an error to turn off the visual editor, for example when someone writes YAML the form can't show. The visual editor is available again once the error is gone. |
 
-### Schema 字段
+### Schema fields
 
-一个字段有一个 `name`（即配置中的键），并且通常有一个 `selector`（选择器）。[选择器（selector）](/glossary/selector/)与蓝图（blueprint）和自动化（automation）编辑器使用的相同，例如 `entity`、`number`、`boolean`、`select`、`icon` 和 `theme`。[选择器文档](https://www.home-assistant.io/docs/blueprint/selectors/)列出了所有选择器。字段的其他选项：
+A field has a `name`, the key in the configuration, and usually a `selector`. [Selectors](/glossary/selector/) are the same ones that blueprints and the automation editor use, like `entity`, `number`, `boolean`, `select`, `icon`, and `theme`. The [selectors documentation](https://www.home-assistant.io/docs/blueprint/selectors/) lists them all. Other options of a field:
 
-- `required`：该字段必须有一个值。
-- `default`：字段留空时使用的值。
-- `context`：将该字段链接到另一个字段。在示例中，图标选择器会显示在 `entity` 字段中所选实体的图标。
-- `visible`：仅在满足某个条件时才显示该字段，例如 `{ field: "mode", value: "advanced" }`。
+- `required`: the field must have a value.
+- `default`: the value when the field is left empty.
+- `context`: links the field to another field. In the example, the icon selector shows the icon of the entity picked in the `entity` field.
+- `visible`: show the field only under a condition, like `{ field: "mode", value: "advanced" }`.
 
-字段可以分组：
+Fields can be grouped:
 
-- `type: "grid"` 将其 `schema` 并排排列。可以设置 `column_min_width`（例如 `"200px"`）来控制何时换行。
-- `type: "expandable"` 将其 `schema` 放入一个可展开和收起的区域中，并带有一个 `title`。
+- `type: "grid"` puts its `schema` side by side. Set `column_min_width`, like `"200px"`, to control when it wraps.
+- `type: "expandable"` puts its `schema` in a section that opens and closes, with a `title`.
 
-两者都有一个 `name` 和一个 `flatten` 选项。当设置 `flatten: true` 或 `name` 为空时，该组的值会进入主配置；否则它们会进入该名称下的一个子对象。完整的选项集见 [`src/components/ha-form/types.ts`](https://github.com/home-assistant/frontend/blob/dev/src/components/ha-form/types.ts)。
+Both have a `name`, and a `flatten` option. With `flatten: true`, or an empty `name`, the values of the group go into the main configuration. Otherwise they go into a sub-object under that name. The full set of options is in [`src/components/ha-form/types.ts`](https://github.com/home-assistant/frontend/blob/dev/src/components/ha-form/types.ts).
 
-### 实体名称
+### Entity names
 
-示例中的 `entity_name` 选择器让人们可以选择实体的命名方式：使用实体自身的名称、其设备、区域（area）或楼层，或者使用他们自己输入的文本。它的值正是 `hass.formatEntityName()` 所接受的格式，因此可以直接传递：
+The `entity_name` selector in the example lets people pick how the entity is named: by its own name, its device, area, or floor, or with their own text. Its value is exactly what `hass.formatEntityName()` accepts, so pass it straight through:
 
 ```js
 const name = this._hass.formatEntityName(stateObj, this._config.name);
 ```
 
-该选择器有两个自己的选项：
+The selector has two options of its own:
 
-- `entity_id`：用于预览名称的固定实体，而不是来自 `context.entity` 的实体。
-- `default_name`：在字段尚无已配置的值（`undefined`）时显示的值。它接受与值相同的形态：一个字符串、一个名称项，或它们的列表。
+- `entity_id`: a fixed entity to preview the names with, instead of the one from `context.entity`.
+- `default_name`: the value shown while the field has no configured value (`undefined`). It takes the same shapes as the value: a string, one name item, or a list of them.
 
-关于它能做什么，请参阅 [hass 对象参考](/frontend/reference/hass-object/#formatentityname)。
+See the [hass object reference](/frontend/reference/hass-object/#formatentityname) for what it can do.
 
-## 自定义可视化编辑器
+## A visual editor of your own
 
-当表单不够用时，可以编写你自己的编辑器元素，并从静态方法 `getConfigElement()` 中返回它：
+When a form is not enough, write your own editor element, and return it from the static `getConfigElement()`:
 
 ```js
 static getConfigElement() {
@@ -161,7 +161,7 @@ static getConfigElement() {
 }
 ```
 
-Home Assistant 会以配置调用编辑器上的 `setConfig()`，并在其上设置 `hass`，就像对卡片一样。如果你的编辑器有一个 `lovelace` 属性，Home Assistant 也会设置它，其中包含关于仪表盘的信息。没有该属性的普通元素则不会获得它。当用户更改了某些内容时，触发一个带有完整新配置的 `config-changed` 事件：
+Home Assistant calls `setConfig()` on the editor with the configuration, and sets `hass` on it, just like on a card. If your editor has a `lovelace` property, Home Assistant sets that too, with information about the dashboard. A plain element without that property doesn't get it. When the user changes something, fire a `config-changed` event with the complete new configuration:
 
 ```js
 class StateCardExampleEditor extends HTMLElement {

@@ -106,14 +106,24 @@ function structuralFingerprint(text) {
     countOf(text, /^[-*+] /gm),
     countOf(text, /^\|.*\|/gm),
     countOf(text, /<\/?[A-Z][A-Za-z0-9.]*[ />]/g),
+    // Frontmatter keys must survive: a dropped `title:` fails the content
+    // collection schema at build time, which the other counters cannot see.
+    frontmatterKeyCount(text),
   ];
+}
+
+// Number of top-level keys inside the frontmatter block, 0 when absent.
+function frontmatterKeyCount(text) {
+  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  if (!match) return 0;
+  return countOf(match[1], /^[\w.-]+:/gm);
 }
 
 const fingerprintsMatch = (a, b) =>
   a.every((value, i) => {
     // Small drift in list/bullet/table/inline-code counts is tolerated; the
-    // code-fence, heading, and JSX counts must match exactly.
-    if (i === 0 || i === 2 || i === 5) return value === b[i];
+    // code-fence, heading, JSX, and frontmatter-key counts must match exactly.
+    if (i === 0 || i === 2 || i === 5 || i === 6) return value === b[i];
     return Math.abs(value - b[i]) <= 2;
   });
 
@@ -190,6 +200,9 @@ async function translateOnce(path, userPrompt) {
     model: MODEL,
     temperature: 0,
     stream: true,
+    // Long pages exceed the provider default budget; thinking models share
+    // the same budget, so set it explicitly to avoid truncated fragments.
+    max_tokens: 16000,
     messages: [
       { role: "system", content: SYSTEM_PROMPT },
       { role: "user", content: userPrompt },
@@ -207,7 +220,16 @@ async function translateOnce(path, userPrompt) {
   text = text.trim();
   if (/^```[^\n]*\n/.test(text)) text = text.replace(/^```[^\n]*\n/, "");
   if (/\n```$/.test(text)) text = text.replace(/\n```$/, "");
+  // Models sometimes wrap the whole answer in an SD/HD block or add
+  // preambles ("--- 翻译后的中文文本 ---", "以下是翻译："). Strip anything
+  // before the first frontmatter delimiter when the file has frontmatter.
+  if (/^--- 翻译后的中文文本 ---/.test(text)) {
+    text = text.replace(/^--- 翻译后的中文文本 ---\s*/, "").trim();
+  }
   if (!text) throw new Error("empty content from model");
+  // Curly quotes break YAML frontmatter parsing (“title: Required” schema
+  // errors) and are not the site's style anywhere: normalize them.
+  text = text.replace(/[\u201c\u201d]/g, '"').replace(/[\u2018\u2019]/g, "'");
   return text;
 }
 
@@ -243,12 +265,12 @@ async function translateFile(path) {
 
   if (!fingerprintsMatch(structuralFingerprint(translated), fingerprint)) {
     console.error(
-      `  fingerprint ${path}\n    source:      ${JSON.stringify(fingerprint)}\n    1st attempt: ${JSON.stringify(structuralFingerprint(translated))}`,
+      `  fingerprint ${path}\n    source:      ${JSON.stringify(fingerprint)}\n    1st attempt: ${JSON.stringify(structuralFingerprint(translated))}\n    1st head:    ${JSON.stringify(translated.slice(0, 150))}`,
     );
     translated = await attemptTranslate(RETRY_NOTE);
     if (!fingerprintsMatch(structuralFingerprint(translated), fingerprint)) {
       console.error(
-        `    2nd attempt: ${JSON.stringify(structuralFingerprint(translated))}`,
+        `    2nd attempt: ${JSON.stringify(structuralFingerprint(translated))}\n    2nd head:    ${JSON.stringify(translated.slice(0, 150))}`,
       );
       // Keep the English source: a partially wrong translation is worse than none.
       return { path, status: "skipped, structure mismatch" };

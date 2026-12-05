@@ -1,47 +1,72 @@
---- 目录 ---  
----  
-title: 红外接收器信号回调现在返回布尔值  
-description: 从 Home Assistant Core 2027.1 开始，处理接收到的红外信号的回调函数必须返回一个布尔值，以指示是否识别到了该信号。  
-date: 2026-11-30  
-authors:  
-  - Abílio Costa  
-areas:  
-  - core  
+---
+title: Infrared receiver signal callbacks now return a bool
+description: As of Home Assistant Core 2027.1, callbacks that handle received infrared signals must return a bool that tells whether they recognized the signal.
+date: 2026-11-30
+authors:
+  - Abílio Costa
+areas:
+  - core
+---
 
----  
+As of Home Assistant Core 2027.1, callbacks that handle received infrared signals must return a `bool` that tells whether they recognized the signal. The infrared receiver entity state now only updates when at least one subscriber recognizes a signal.
 
-从 Home Assistant Core 2027.1 开始，处理接收到的红外信号的回调函数必须返回一个布尔值（`True` 或 `False`），以表明是否识别到了该信号。红外接收器实体的状态仅会在至少有一个订阅者识别到信号时才会更新。  
+See the [architecture discussion](https://github.com/home-assistant/architecture/discussions/1569) for the full background.
 
-有关详细背景信息，请参阅 [架构讨论](https://github.com/home-assistant/architecture/discussions/1569)。  
+<!--truncate-->
 
-### 背景  
-在此之前，`InfraredReceiverEntity` 会在捕获到每个红外信号时更新其状态以及最后一次接收信号的时间戳。由于接收器可能会接收到噪声、来自无关遥控器的信号或重复的信号帧，这些情况都会导致状态发生变化。  
+## Background
 
-这一变更已在核心代码中的 [PR #195653](https://github.com/home-assistant/core/pull/195653) 中实现。  
+Until now, an `InfraredReceiverEntity` updated its state, the timestamp of the last received signal, on every IR signal it captured. Receivers pick up noise, signals from unrelated remotes, and repeated frames, and each of them caused a state change.
 
-### 新的规范  
-以下回调函数在识别到信号时必须返回 `True`，否则返回 `False`：  
-- 传递给 `infrared.async.subscribe_receiver` 的回调函数  
-- 传递给 `InfraredReceiverEntity.async.subscribe_received_signal` 的回调函数  
-- `InfraredReceiverConsumerEntity._handle_signal`  
+This is implemented in core [PR #195653](https://github.com/home-assistant/core/pull/195653).
 
-即使信号不会改变实体的状态，也应在每次接收到针对该设备的信号时返回 `True`；对于来自其他设备或协议的信号，则返回 `False`。  
+## The new contract
 
-接收器实体会将每个信号发送给所有订阅者，并且仅当至少有一个订阅者返回 `True` 时才会更新其状态。  
+The following callbacks must return `True` if they recognized the signal, and `False` otherwise:
 
-### 返回 `None` 的回调函数  
-返回 `None` 的回调函数仍然可以正常工作，但 Home Assistant 会为每次调用此类回调记录一条弃用警告。`None` 表示信号未被识别，因此除非有其他订阅者返回 `True`，否则信号不会更新接收器的状态。  
+- The callback passed to `infrared.async_subscribe_receiver`.
+- The callback passed to `InfraredReceiverEntity.async_subscribe_received_signal`.
+- `InfraredReceiverConsumerEntity._handle_signal`.
 
-### 需要做的修改  
-当您的回调函数识别到信号时，返回 `True`；在其他情况下返回 `False`。  
+Return `True` every time the signal is a frame meant for your device, even if it doesn't change the state of your entities. Return `False` for frames from other devices or protocols.
 
-**修改前:**  
-```python  
-ZZCODEBLOCK0ZZ  
-```  
-**修改后:**  
-```python  
-ZZCODEBLOCK1ZZ  
-```  
+The receiver entity delivers each signal to all subscribers, and only updates its state if at least one of them returns `True`.
 
-更多详细信息请参阅 [红外接收器实体文档](/core/entities/infrared/#consumer-helpers)。
+## Callbacks returning `None`
+
+Callbacks that return `None` keep working, but Home Assistant logs a deprecation warning once per callback. `None` is treated as not recognized, so the signal no longer updates the receiver state unless another subscriber returns `True` for it.
+
+## What to change
+
+Return `True` when your callback recognizes a signal, and `False` on every other path.
+
+Before:
+
+```python
+@override
+@callback
+def _handle_signal(self, signal: InfraredReceivedSignal) -> None:
+    command = NECCommand.from_raw_timings(signal.timings)
+    if command is None or command.address != MY_REMOTE_ADDRESS:
+        return
+
+    self._trigger_event(...)
+    self.async_write_ha_state()
+```
+
+After:
+
+```python
+@override
+@callback
+def _handle_signal(self, signal: InfraredReceivedSignal) -> bool:
+    command = NECCommand.from_raw_timings(signal.timings)
+    if command is None or command.address != MY_REMOTE_ADDRESS:
+        return False
+
+    self._trigger_event(...)
+    self.async_write_ha_state()
+    return True
+```
+
+More details can be found in the [infrared entity documentation](/core/entities/infrared/#consumer-helpers).

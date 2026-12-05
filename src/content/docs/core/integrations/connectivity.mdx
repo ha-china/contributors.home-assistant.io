@@ -1,21 +1,21 @@
 ---
-title: Integration connectivity
-description: How Home Assistant reaches the devices or service of an integration, and the values to list in the manifest.
+title: 集成连接性
+description: Home Assistant 如何访问集成的设备或服务，以及在 manifest 中要列出的值。
 sidebarGroup: Reference
 order: 5
 ---
 
 import IntegrationConnectivity from "../../../../components/docs/IntegrationConnectivity.astro";
 
-Integration connectivity says how Home Assistant reaches the devices or service of an integration, like Zigbee, Bluetooth, or the cloud. An integration lists it in the `connectivity` key of its [manifest](/core/integrations/manifest/#connectivity). The key is optional, for integrations in core and for custom integrations. The documentation page of an integration in core shows it, and the Marketplace lets people filter custom integrations on it.
+集成连接性说明 Home Assistant 如何访问集成的设备或服务，例如 Zigbee、Bluetooth 或云端。集成会在其 [manifest](/core/integrations/manifest/#connectivity) 的 `connectivity` 键中列出它。该键是可选的，核心中的集成和自定义集成皆如此。核心中集成的文档页面会显示它，Marketplace 允许人们据此筛选自定义集成。
 
-## How to choose
+## 如何选择
 
-- List every way your integration can reach its devices or service. devolo Home Control signs in to the devolo cloud and controls Z-Wave devices, so it lists `cloud` and `zwave`.
-- Use the protocol, not the radio or network under it. Thread and Wi-Fi are never values: a Matter device on Thread is `matter`, and ZHA is `zigbee`.
-- For a bridge, use the protocol of the devices behind it: Philips Hue is `zigbee`.
-- Integrations in core leave the key out for helpers, and for integrations that only calculate their result.
+- 列出集成能够访问其设备或服务的所有方式。devolo Home Control 登录 devolo 云端并控制 Z-Wave 设备，因此它列出 `cloud` 和 `zwave`。
+- 使用协议，而不是其底层的射频或网络。Thread 和 Wi-Fi 绝不是值：使用 Thread 的 Matter 设备是 `matter`，而 ZHA 是 `zigbee`。
+- 对于桥接器，使用其后方设备的协议：Philips Hue 是 `zigbee`。
+- 核心中的集成会为辅助元素（helper）以及仅计算其结果的集成省略该键。
 
-## All values
+## 所有值
 
 <IntegrationConnectivity />

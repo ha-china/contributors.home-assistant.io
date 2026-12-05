@@ -1,27 +1,27 @@
 ---
 title: WebSocket API
-description: The API the frontend uses. How a connection works, the core commands, error handling, and how to add your own commands from an integration.
+description: 前端使用的 API。连接如何工作、核心命令、错误处理，以及如何从集成添加你自己的命令。
 sidebarGroup: APIs
 order: 31
 ---
 
-Home Assistant serves a WebSocket API at `/api/websocket`. It is the main API: the frontend and the companion apps use it for nearly everything, and it can stream changes as they happen. Integrations add their own commands to it, so there are far more commands than this page lists.
+Home Assistant 在 `/api/websocket` 提供 WebSocket API。它是主要 API：前端和配套应用几乎一切都使用它，并且它可以在变化发生时以流式传输。集成会向其中添加自己的命令，因此命令数量远超本页列出的内容。
 
-For JavaScript, use the [home-assistant-js-websocket](https://github.com/home-assistant/home-assistant-js-websocket) library. It handles authentication, reconnecting, and subscriptions, and it is what the frontend uses.
+对于 JavaScript，请使用 [home-assistant-js-websocket](https://github.com/home-assistant/home-assistant-js-websocket) 库。它处理身份验证、重新连接和订阅，并且前端使用的就是它。
 
-## How a connection works
+## 连接如何工作
 
-1. The client connects. The server sends `auth_required`.
-2. The client sends an `auth` message with an access token.
-3. The server answers `auth_ok`, or `auth_invalid` and closes the connection.
-4. The command phase starts. The client sends commands, and the server sends results and subscription messages.
-5. Either side closes the connection.
+1. 客户端连接。服务器发送 `auth_required`。
+2. 客户端发送带有访问令牌的 `auth` 消息。
+3. 服务器回复 `auth_ok`，或者回复 `auth_invalid` 并关闭连接。
+4. 命令阶段开始。客户端发送命令，服务器发送结果和订阅消息。
+5. 任一方关闭连接。
 
-Every message is a JSON object with a `type`. In the command phase, every message from the client also has an `id`: a number that increases with each command. The server puts that `id` on everything it sends back, so you can match answers to commands.
+每条消息都是一个带有 `type` 的 JSON 对象。在命令阶段，客户端发送的每条消息还带有一个 `id`：一个随每条命令递增的数字。服务器会把它发回的所有内容都带上该 `id`，因此你可以将答复与命令对应起来。
 
-## Authentication
+## 身份验证
 
-Right after connecting, the server sends:
+连接后，服务器会立即发送：
 
 ```json
 {
@@ -30,7 +30,7 @@ Right after connecting, the server sends:
 }
 ```
 
-Send an access token. See the [authentication API](/core/internals/auth-api/) for how to get one.
+发送访问令牌。有关如何获取访问令牌，请参阅[身份验证 API](/core/internals/auth-api/)。
 
 ```json
 {
@@ -39,7 +39,7 @@ Send an access token. See the [authentication API](/core/internals/auth-api/) fo
 }
 ```
 
-If the token is valid:
+如果令牌有效：
 
 ```json
 {
@@ -48,11 +48,11 @@ If the token is valid:
 }
 ```
 
-If not, you get `auth_invalid` with a `message`, and the server disconnects.
+如果无效，你会收到带有 `message` 的 `auth_invalid`，并且服务器会断开连接。
 
-## Enable features
+## 启用功能
 
-Right after authenticating, a client can turn on optional features with `supported_features`. Today, the one feature is `coalesce_messages`: the server then bundles messages and sends them in bulk, as a JSON list, instead of one by one.
+身份验证后，客户端可以立即使用 `supported_features` 开启可选功能。目前，唯一的功能是 `coalesce_messages`：随后服务器会将消息捆绑起来，以 JSON 列表的形式批量发送，而不是逐条发送。
 
 ```json
 {
@@ -64,9 +64,9 @@ Right after authenticating, a client can turn on optional features with `support
 }
 ```
 
-## Results and errors
+## 结果和错误
 
-The server answers each command with a `result`, except `ping`, which gets a `pong`:
+服务器会为每条命令回复一个 `result`，但 `ping` 除外，它会得到 `pong`：
 
 ```json
 {
@@ -77,7 +77,7 @@ The server answers each command with a `result`, except `ping`, which gets a `po
 }
 ```
 
-When something goes wrong, `success` is `false` and `error` has a `code` and a `message`:
+当出现问题时，`success` 为 `false`，并且 `error` 包含 `code` 和 `message`：
 
 ```json
 {
@@ -91,13 +91,13 @@ When something goes wrong, `success` is `false` and `error` has a `code` and a `
 }
 ```
 
-Error codes include `invalid_format`, `not_found`, `not_allowed`, `not_supported`, `unauthorized`, `unknown_command`, `id_reuse`, `home_assistant_error`, `service_validation_error`, `template_error`, `timeout`, and `unknown_error`. When the error comes from a `HomeAssistantError` with translation information, the error also has `translation_domain`, `translation_key`, and `translation_placeholders`, so the frontend can show it in the user's language.
+错误代码包括 `invalid_format`、`not_found`、`not_allowed`、`not_supported`、`unauthorized`、`unknown_command`、`id_reuse`、`home_assistant_error`、`service_validation_error`、`template_error`、`timeout` 和 `unknown_error`。当错误来自带有翻译信息的 `HomeAssistantError` 时，错误还会包含 `translation_domain`、`translation_key` 和 `translation_placeholders`，以便前端能以用户的语言显示它。
 
-## Core commands
+## 核心命令
 
-These are the commands of the `websocket_api` integration itself.
+这些是 `websocket_api` 集成本身的命令。
 
-### Subscribe to events
+### 订阅事件
 
 ```json
 {
@@ -107,7 +107,7 @@ These are the commands of the `websocket_api` integration itself.
 }
 ```
 
-Leave out `event_type` to get all events. That, and most event types, need an admin. Every event comes in as a message of type `event`, with the `id` of the subscription:
+省略 `event_type` 可获取所有事件。该操作以及大多数事件类型都需要管理员权限。每个事件都会以 `event` 类型的消息传入，并带有订阅的 `id`：
 
 ```json
 {
@@ -131,11 +131,11 @@ Leave out `event_type` to get all events. That, and most event types, need an ad
 }
 ```
 
-The states are shortened here. To follow states, `subscribe_entities` is more efficient.
+这里的状态已简化。要跟踪状态，`subscribe_entities` 更高效。
 
-### Unsubscribe
+### 取消订阅
 
-Ends any subscription. `subscription` is the `id` of the command that started it.
+结束任何订阅。`subscription` 是启动该订阅的命令的 `id`。
 
 ```json
 {
@@ -145,9 +145,9 @@ Ends any subscription. `subscription` is the `id` of the command that started it
 }
 ```
 
-### Subscribe to entities
+### 订阅实体
 
-`subscribe_entities` is how the frontend follows states. It sends all states the user may read first, then only the changes, in a compact format. Pass `entity_ids` to limit it.
+`subscribe_entities` 是前端跟踪状态的方式。它会先发送用户可读取的所有状态，然后以紧凑格式仅发送更改。传入 `entity_ids` 可限制范围。
 
 ```json
 {
@@ -157,11 +157,11 @@ Ends any subscription. `subscription` is the `id` of the command that started it
 }
 ```
 
-Each `event` message holds a map with up to three keys: `a` for added entities with their full compressed state, `c` for changed entities with only what changed (under `+`, and removed attributes under `-`), and `r` for the IDs of removed entities. In a compressed state, `s` is the state, `a` the attributes, `c` the context, `lc` last changed, and `lu` last updated.
+每条 `event` 消息都包含一个最多有三个键的映射：`a` 表示新增实体及其完整的压缩状态，`c` 表示仅包含更改内容的已更改实体（更改内容在 `+` 下，移除的属性在 `-` 下），`r` 表示已移除实体的 ID。在压缩状态中，`s` 是状态，`a` 是属性，`c` 是上下文，`lc` 是最后更改，`lu` 是最后更新。
 
-### Subscribe to a trigger
+### 订阅触发器
 
-**Admin.** Subscribes to one or more [triggers](/glossary/trigger/), in the same format as in automations. You get an `event` message each time a trigger fires, with the trigger variables.
+**管理员。** 订阅一个或多个[触发器](/glossary/trigger/)，格式与自动化中的相同。每次触发器触发时，你都会收到一条 `event` 消息，其中包含触发器变量。
 
 ```json
 {
@@ -175,7 +175,7 @@ Each `event` message holds a map with up to three keys: `a` for added entities w
 }
 ```
 
-### Call an action
+### 调用操作
 
 ```json
 {
@@ -192,7 +192,7 @@ Each `event` message holds a map with up to three keys: `a` for added entities w
 }
 ```
 
-`service_data` and `target` are optional. The result has the `context` of the call. To get [response data](/core/integrations/actions/#return-response-data), add `"return_response": true`. The result then also has a `response`:
+`service_data` 和 `target` 是可选的。结果包含此次调用的 `context`。要获取[响应数据](/core/integrations/actions/#return-response-data)，请添加 `"return_response": true`。此时结果还会包含 `response`：
 
 ```json
 {
@@ -210,9 +210,9 @@ Each `event` message holds a map with up to three keys: `a` for added entities w
 }
 ```
 
-### Fire an event
+### 触发事件
 
-**Admin.** Fires an event, with optional `event_data`. The result has the `context`.
+**管理员。** 触发一个事件，可选传入 `event_data`。结果包含 `context`。
 
 ```json
 {
@@ -225,24 +225,24 @@ Each `event` message holds a map with up to three keys: `a` for added entities w
 }
 ```
 
-### Get things
+### 获取信息
 
-Each of these takes only an `id` and a `type`, and returns its data in the `result`:
+以下每条命令都只接受 `id` 和 `type`，并在 `result` 中返回其数据：
 
-- `get_states`: all states the user may read.
-- `get_config`: the [core configuration](/core/internals/hass/#the-core-configuration).
-- `get_services`: all actions, with their descriptions.
-- `get_panels`: the registered panels. This one comes from the `frontend` integration.
+- `get_states`：用户可读取的所有状态。
+- `get_config`：[核心配置](/core/internals/hass/#the-core-configuration)。
+- `get_services`：所有操作及其描述。
+- `get_panels`：已注册的面板。这一条来自 `frontend` 集成。
 
 ### Ping
 
-Send `{"id": 19, "type": "ping"}` and the server answers `{"id": 19, "type": "pong"}`. Use it as a heartbeat to check the connection is alive.
+发送 `{"id": 19, "type": "ping"}`，服务器会回复 `{"id": 19, "type": "pong"}`。可将其用作心跳，以检查连接是否仍然存活。
 
-### Validate configuration
+### 验证配置
 
-`validate_config` checks `triggers`, `conditions`, and `actions` as if they were part of an automation.
-Each key is optional, and only the keys you send come back.
-The value of a key is a list of items or a single item.
+`validate_config` 会像它们属于某个自动化一样检查 `triggers`、`conditions` 和 `actions`。
+每个键都是可选的，并且只返回你发送的键。
+键的值是项目列表或单个项目。
 
 ```json
 {
@@ -289,30 +289,23 @@ The value of a key is a list of items or a single item.
 }
 ```
 
-The result of each key has three fields:
+每个键的结果包含三个字段：
 
-- `valid`: `true` when the value of the key is valid.
-- `errors`: the errors Home Assistant found in the value of the key.
-  When the value is valid, it is an empty list.
-- `error`: the first entry of `errors` as one line of text, or `null` when the value is valid.
-  When the entry has a path, the line ends with it.
-  It is there for clients that do not read `errors`.
+- `valid`：当键的值有效时为 `true`。
+- `errors`：Home Assistant 在键的值中发现的错误。当值有效时，它是一个空列表。
+- `error`：`errors` 的第一项，以一行文本表示；当值有效时为 `null`。当该项有路径时，该行以其结尾。它为不读取 `errors` 的客户端而提供。
 
-Every entry of `errors` has the same fields:
+`errors` 的每一项都有相同的字段：
 
-- `message`: the error in English, without the path.
-- `path`: where the error is, as a list of keys and list indexes.
-  An empty list means the error is about the value as a whole.
-- `code`: a short name for the kind of error, like `required` for a missing key, or `null` when the error has none.
-- `translation_key`, `translation_domain`, and `translation_placeholders`: what you need to show the error in the user's language.
-  When `translation_domain` is set, the three fields mean the same as in the [error of a command](#results-and-errors).
-  When only `translation_key` is set, the key names a general validation error, like `required`.
-  When the key is `null`, or you have no translation for it, show `message`.
+- `message`：英文错误信息，不含路径。
+- `path`：错误所在位置，以键和列表索引的列表表示。空列表表示错误与整个值有关。
+- `code`：错误类型的简短名称，例如缺少键时为 `required`；当错误没有类型名称时为 `null`。
+- `translation_key`、`translation_domain` 和 `translation_placeholders`：以用户语言显示错误所需的内容。当设置了 `translation_domain` 时，这三个字段的含义与[命令的错误](#results-and-errors)中相同。当只设置了 `translation_key` 时，该键表示一个通用验证错误，例如 `required`。当该键为 `null`，或者你没有它的翻译时，显示 `message`。
 
-A `path` starts at the value you sent for the key, and follows that value exactly as you sent it.
-In the example, `[0, "bogus"]` is the `bogus` key of the first action.
-The name of the key, `actions`, is not part of the path.
-When you send a single item instead of a list, the path has no list index:
+`path` 从你为该键发送的值开始，并完全按照你发送该值的方式跟随它。
+在示例中，`[0, "bogus"]` 是第一个操作的 `bogus` 键。
+键的名称 `actions` 不是路径的一部分。
+当你发送的是单个项目而不是列表时，路径没有列表索引：
 
 ```json
 {
@@ -346,31 +339,31 @@ When you send a single item instead of a list, the path has no list index:
 }
 ```
 
-The list holds the errors Home Assistant could find in one pass.
-Some checks only run on an item that is otherwise valid, so fixing the reported errors can reveal more.
-Validate again after each change, and do not rely on the order of the entries, other than that `error` is the first one.
+该列表包含 Home Assistant 在一次检查中能找到的错误。
+有些检查只会在其他方面有效的项目上运行，因此修复已报告的错误可能会发现更多错误。
+每次更改后都要再次验证，并且不要依赖各项的顺序，除了 `error` 是第一项之外。
 
-The same rule applies wherever an `errors` list like this one is returned: a path starts at the value that was validated.
-If the [error of a command](#results-and-errors) gets an `errors` list in the future, its paths start at the command message.
+同样的规则适用于任何返回此类 `errors` 列表的地方：路径从被验证的值开始。
+如果[命令的错误](#results-and-errors)将来获得 `errors` 列表，其路径从命令消息开始。
 
-### Work with targets
+### 使用目标
 
-These commands take a `target` in the same format as an action call, with `entity_id`, `device_id`, `area_id`, `floor_id`, and `label_id`. The target can have an `exclude` block with the same keys, and the results leave out whatever it matches:
+这些命令接受与操作调用相同格式的 `target`，其中包含 `entity_id`、`device_id`、`area_id`、`floor_id` 和 `label_id`。目标可以有一个使用相同键的 `exclude` 块，结果会省略与其匹配的任何内容：
 
-- `extract_from_target`: resolves the target into `referenced_entities`, `referenced_devices`, and `referenced_areas`, and lists what does not exist under `missing_devices`, `missing_areas`, `missing_floors`, and `missing_labels`. With `"expand_group": true`, groups are replaced by their members. Defaults to `false`.
-- `get_triggers_for_target`, `get_conditions_for_target`, and `get_services_for_target`: return the triggers, conditions, or actions that apply to at least one entity of the target, like `light.turn_on`. Here, `expand_group` defaults to `true`.
+- `extract_from_target`：将目标解析为 `referenced_entities`、`referenced_devices` 和 `referenced_areas`，并在 `missing_devices`、`missing_areas`、`missing_floors` 和 `missing_labels` 下列出不存在的内容。使用 `"expand_group": true` 时，组会被其成员替换。默认为 `false`。
+- `get_triggers_for_target`、`get_conditions_for_target` 和 `get_services_for_target`：返回适用于目标中至少一个实体的触发器、条件或操作，例如 `light.turn_on`。在这里，`expand_group` 默认为 `true`。
 
-### More commands
+### 更多命令
 
-The core commands also include `render_template`, `subscribe_condition`, `test_condition`, `execute_script`, `entity/source`, `manifest/list`, `manifest/get`, and `integration/setup_info`. Beyond those, almost every integration with a UI registers commands of its own. A few that apps and other clients rely on are described below, under [integration commands](#integration-commands). For the rest, the frontend source is the best place to see how they are called.
+核心命令还包括 `render_template`、`subscribe_condition`、`test_condition`、`execute_script`、`entity/source`、`manifest/list`、`manifest/get` 和 `integration/setup_info`。除此之外，几乎所有带 UI 的集成都会注册自己的命令。应用和其他客户端依赖的少数命令将在下面的[集成命令](#integration-commands)中介绍。对于其余命令，前端源代码是查看它们如何被调用的最佳位置。
 
-## Integration commands
+## 集成命令
 
-These commands don't come from `websocket_api` itself, but from integrations that are always loaded when the frontend is. Companion apps and other clients use them, so their format is a contract.
+这些命令并非来自 `websocket_api` 本身，而是来自前端加载时始终会加载的集成。配套应用和其他客户端会使用它们，因此其格式是一种约定。
 
-### List entities for display
+### 列出用于显示的实体
 
-`config/entity_registry/list_for_display` comes from the `config` integration. It returns the entity registry in a compact format: just what a client needs to show entities, with short keys to keep the message small. Any authenticated user can call it. It takes no parameters.
+`config/entity_registry/list_for_display` 来自 `config` 集成。它以紧凑格式返回实体注册表：仅包含客户端显示实体所需的内容，并使用短键来保持消息较小。任何已身份验证的用户都可以调用它。它不接受参数。
 
 ```json
 {
@@ -413,41 +406,41 @@ These commands don't come from `websocket_api` itself, but from integrations tha
 }
 ```
 
-`entity_categories` maps a number to an [entity category](/core/entities/registry/). Entities refer to their category with that number, in `ec`, instead of repeating the string. JSON keys are always strings, so the numbers arrive as `"0"` and `"1"`.
+`entity_categories` 将数字映射到[实体类别](/core/entities/registry/)。实体在 `ec` 中使用该数字引用其类别，而不是重复字符串。JSON 键始终是字符串，因此数字会以 `"0"` 和 `"1"` 的形式出现。
 
-`entities` holds every entity in the registry that is not disabled. Disabled entities are left out, whoever disabled them. Entities without a registry entry, like entities without a unique ID, are not in the list either. Each entity has these keys. Only `ei`, `pl`, and `lb` are always there. The others are left out when they have no value.
+`entities` 包含注册表中所有未禁用的实体。无论禁用者是谁，已禁用的实体都会被省略。没有注册表条目的实体，例如没有唯一 ID 的实体，也不在列表中。每个实体都有这些键。只有 `ei`、`pl` 和 `lb` 始终存在。其他键在没有值时会被省略。
 
-| Key | Type | Meaning |
+| 键 | 类型 | 含义 |
 | --- | --- | --- |
-| `ei` | string | The entity ID. |
-| `pl` | string | The platform: the integration that provides the entity, like `hue`. |
-| `lb` | list of strings | The IDs of the labels of the entity. An empty list when it has none. |
-| `ai` | string | The ID of the area the entity itself is assigned to. Not set when the entity only gets its area from its device. |
-| `di` | string | The ID of the device the entity belongs to. |
-| `np` | string | Which name comes next when you build the full name of the entity: `area` when the entity has its own area, otherwise `device` when it belongs to a device. |
-| `ic` | string | The icon the user picked, like `mdi:lightbulb`. It overrides the icon of the state. |
-| `tk` | string | The translation key of the entity, used to translate its name and state. |
-| `ec` | number | The entity category, as a key of `entity_categories`. |
-| `hb` | boolean | `true` when the entity is hidden, by the user or by the integration. |
-| `hn` | boolean | `true` when the entity [uses `has_entity_name`](/core/entities/naming/), so its name doesn't include the device name. |
-| `en` | string | The entity name. The name the user set, otherwise the name from the integration. For an integration that doesn't use `has_entity_name`, the name from the integration has the device name stripped from its start, when it starts with it. |
-| `dp` | number | Sensors only: the number of decimals to show. The precision the user set, otherwise the precision the integration suggests. |
+| `ei` | 字符串 | 实体 ID。 |
+| `pl` | 字符串 | 平台：提供该实体的集成，例如 `hue`。 |
+| `lb` | 字符串列表 | 实体的标签 ID。没有标签时为空列表。 |
+| `ai` | 字符串 | 实体本身被分配到的区域 ID。当实体仅从其设备获取区域时，不设置此项。 |
+| `di` | 字符串 | 实体所属设备的 ID。 |
+| `np` | 字符串 | 构建实体完整名称时接下来使用哪个名称：当实体有自己的区域时为 `area`，否则当它属于某个设备时为 `device`。 |
+| `ic` | 字符串 | 用户选择的图标，例如 `mdi:lightbulb`。它会覆盖状态的图标。 |
+| `tk` | 字符串 | 实体的翻译键，用于翻译其名称和状态。 |
+| `ec` | 数字 | 实体类别，作为 `entity_categories` 的键。 |
+| `hb` | 布尔值 | 当实体被用户或集成隐藏时为 `true`。 |
+| `hn` | 布尔值 | 当实体[使用 `has_entity_name`](/core/entities/naming/) 时为 `true`，因此其名称不包含设备名称。 |
+| `en` | 字符串 | 实体名称。用户设置的名称，否则为来自集成的名称。对于不使用 `has_entity_name` 的集成，如果来自集成的名称以设备名称开头，则会从开头去掉设备名称。 |
+| `dp` | 数字 | 仅传感器：要显示的小数位数。用户设置的精度，否则为集成建议的精度。 |
 
-For the full registry entries, with all fields, use `config/entity_registry/list` (all entries) or `config/entity_registry/get_entries` (the entries for a list of `entity_ids`).
+要获取包含所有字段的完整注册表条目，请使用 `config/entity_registry/list`（所有条目）或 `config/entity_registry/get_entries`（`entity_ids` 列表对应的条目）。
 
-### Expose entities to voice assistants
+### 将实体暴露给语音助手
 
-The `homeassistant` integration keeps track of which entities are exposed to which voice assistant. These commands manage that. All of them need an admin.
+`homeassistant` 集成会跟踪哪些实体暴露给哪些语音助手。这些命令用于管理该设置。所有这些命令都需要管理员权限。
 
-The assistants are identified by these IDs, and the commands accept no others:
+这些助手由以下 ID 标识，命令不接受其他 ID：
 
-- `conversation`: Assist
-- `cloud.alexa`: Amazon Alexa through Home Assistant Link
-- `cloud.google_assistant`: Google Assistant through Home Assistant Link
+- `conversation`：Assist
+- `cloud.alexa`：通过 Home Assistant Link 的 Amazon Alexa
+- `cloud.google_assistant`：通过 Home Assistant Link 的 Google Assistant
 
-#### Expose or unexpose entities
+#### 暴露或取消暴露实体
 
-`homeassistant/expose_entity` exposes or unexposes entities to one or more assistants. The change applies right away.
+`homeassistant/expose_entity` 将一个或多个实体暴露给一个或多个助手，或取消暴露。更改会立即生效。
 
 ```json
 {
@@ -459,17 +452,17 @@ The assistants are identified by these IDs, and the commands accept no others:
 }
 ```
 
-| Field | Type | Meaning |
+| 字段 | 类型 | 含义 |
 | --- | --- | --- |
-| `assistants` | list of strings | Required. The assistants to change the setting for. |
-| `entity_ids` | list of strings | Required. The entities to change. The IDs are not checked against existing entities. |
-| `should_expose` | boolean | Required. `true` to expose, `false` to unexpose. |
+| `assistants` | 字符串列表 | 必填。要更改其设置的助手。 |
+| `entity_ids` | 字符串列表 | 必填。要更改的实体。这些 ID 不会与现有实体进行核对。 |
+| `should_expose` | 布尔值 | 必填。`true` 表示暴露，`false` 表示取消暴露。 |
 
-The result is `null`.
+结果为 `null`。
 
-#### List exposed entities
+#### 列出已暴露的实体
 
-`homeassistant/expose_entity/list` takes no parameters and returns the entities that are exposed to at least one assistant. Each entity maps to the assistants it is exposed to, always with the value `true`. An assistant the entity is not exposed to is left out, and so is an entity that is exposed to none.
+`homeassistant/expose_entity/list` 不接受参数，并返回至少暴露给一个助手的实体。每个实体都映射到其暴露给的助手，值始终为 `true`。实体未暴露给的助手会被省略，未暴露给任何助手的实体也会被省略。
 
 ```json
 {
@@ -497,11 +490,11 @@ The result is `null`.
 }
 ```
 
-The list holds what is stored. Home Assistant stores the setting of an entity when someone exposes or unexposes it, and also the first time an assistant asks whether it may use the entity. Until then, an entity is not in the list, even when the default rules below would expose it.
+该列表包含已存储的内容。当有人暴露或取消暴露某个实体时，Home Assistant 会存储该实体的设置，并且在助手第一次询问是否可以使用该实体时也会存储。在此之前，即使下面的默认规则会暴露该实体，它也不在列表中。
 
-#### Expose new entities by default
+#### 默认暴露新实体
 
-Each assistant has a setting that decides whether new entities are exposed to it automatically. `homeassistant/expose_new_entities/get` reads it for one `assistant`:
+每个助手都有一个设置，决定新实体是否会自动暴露给它。`homeassistant/expose_new_entities/get` 会读取某个 `assistant` 的该设置：
 
 ```json
 {
@@ -522,9 +515,9 @@ Each assistant has a setting that decides whether new entities are exposed to it
 }
 ```
 
-Until it is changed, the setting is `true` for `conversation` and `false` for the other assistants.
+在更改之前，该设置对 `conversation` 为 `true`，对其他助手为 `false`。
 
-`homeassistant/expose_new_entities/set` changes it. Both `assistant` and `expose_new` (a boolean) are required. The result is `null`.
+`homeassistant/expose_new_entities/set` 会更改该设置。`assistant` 和 `expose_new`（布尔值）均为必填。结果为 `null`。
 
 ```json
 {
@@ -535,15 +528,15 @@ Until it is changed, the setting is `true` for `conversation` and `false` for th
 }
 ```
 
-With the setting on, not every new entity is exposed. An entity is exposed by default when it has no entity category and isn't hidden, and one of these is true:
+开启该设置后，并非每个新实体都会被暴露。当实体没有实体类别且未隐藏，并且满足以下条件之一时，会默认暴露：
 
-- Its domain is `climate`, `cover`, `fan`, `humidifier`, `light`, `media_player`, `scene`, `switch`, `todo`, `vacuum`, or `water_heater`.
-- It is a binary sensor with the device class `door`, `garage_door`, `lock`, `motion`, `opening`, `presence`, or `window`.
-- It is a sensor with the device class `aqi`, `carbon_monoxide`, `carbon_dioxide`, `humidity`, `pm10`, `pm25`, `temperature`, or `volatile_organic_compounds`.
+- 其域为 `climate`、`cover`、`fan`、`humidifier`、`light`、`media_player`、`scene`、`switch`、`todo`、`vacuum` 或 `water_heater`。
+- 它是设备类别为 `door`、`garage_door`、`lock`、`motion`、`opening`、`presence` 或 `window` 的二进制传感器。
+- 它是设备类别为 `aqi`、`carbon_monoxide`、`carbon_dioxide`、`humidity`、`pm10`、`pm25`、`temperature` 或 `volatile_organic_compounds` 的传感器。
 
-## Add your own command
+## 添加你自己的命令
 
-An integration registers commands with `websocket_api.async_register_command`, usually in `async_setup`. Name the command after your domain, like `my_integration/devices`.
+集成使用 `websocket_api.async_register_command` 注册命令，通常是在 `async_setup` 中。命令名称应基于你的域，例如 `my_integration/devices`。
 
 ```python
 from typing import Any
@@ -578,15 +571,15 @@ async def websocket_list_devices(
     connection.send_result(msg["id"], {"devices": devices})
 ```
 
-- `websocket_command` sets the schema. The message is validated before your handler runs.
-- `async_response` is for handlers that are coroutine functions. A handler that does not await can be a `@callback` instead, without `async_response`.
-- `require_admin` limits the command to administrators. Put it above the other decorators.
-- `connection.user` is the user. Use `connection.context(msg)` as the context for anything you do on their behalf. See [permissions](/core/internals/permissions/).
-- `connection.send_result(msg["id"], result)` answers the command. `connection.send_error(msg["id"], code, message)` reports an error, with one of the codes from `websocket_api`, like `websocket_api.ERR_NOT_FOUND`.
+- `websocket_command` 设置 schema。消息会在处理程序运行之前进行验证。
+- `async_response` 用于协程函数的处理程序。不进行 await 的处理程序可以改为 `@callback`，而不用 `async_response`。
+- `require_admin` 将命令限制为管理员。将它放在其他装饰器之上。
+- `connection.user` 是用户。对于你代表他们执行的任何操作，请使用 `connection.context(msg)` 作为上下文。请参阅[权限](/core/internals/permissions/)。
+- `connection.send_result(msg["id"], result)` 回复命令。`connection.send_error(msg["id"], code, message)` 报告错误，使用 `websocket_api` 中的某个代码，例如 `websocket_api.ERR_NOT_FOUND`。
 
-### Subscriptions
+### 订阅
 
-For a command that streams updates, store a function that ends the subscription in `connection.subscriptions[msg["id"]]`. Home Assistant calls it when the client unsubscribes or disconnects. Send updates with `connection.send_message(websocket_api.event_message(msg["id"], data))`.
+对于流式发送更新的命令，请将结束订阅的函数存储在 `connection.subscriptions[msg["id"]]` 中。当客户端取消订阅或断开连接时，Home Assistant 会调用它。使用 `connection.send_message(websocket_api.event_message(msg["id"], data))` 发送更新。
 
 ```python
 @callback

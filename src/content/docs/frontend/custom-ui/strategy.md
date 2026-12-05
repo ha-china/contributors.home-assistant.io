@@ -1,32 +1,32 @@
 ---
-title: Custom strategies
-description: Generate a whole dashboard, a view, or a section from code, and offer it in the dashboard editor.
+title: 自定义策略
+description: 用代码生成整个仪表盘、视图或分区，并在仪表盘编辑器中提供它。
 order: 6
 ---
 
-A [strategy](/glossary/strategy/) is code that writes a dashboard configuration. Instead of a list of cards, the dashboard says "use this strategy", and the strategy generates the cards from what is in the home, every time the dashboard loads. The **Overview** dashboard Home Assistant builds for you, the areas dashboard, the map, and the energy dashboard are all strategies.
+[策略（strategy）](/glossary/strategy/)是一段生成仪表盘配置的代码。仪表盘不再是一列卡片，而是声明“使用这个策略”，策略会在每次仪表盘加载时根据家中的内容生成卡片。Home Assistant 为你构建的 **概览** 仪表盘、区域仪表盘、地图和能源仪表盘都是策略。
 
-There are three kinds:
+共有三种类型：
 
-- A **dashboard strategy** generates the whole dashboard, with all its views.
-- A **view strategy** generates one view.
-- A **section strategy** generates one section in a sections view.
+- **仪表盘策略（dashboard strategy）** 生成整个仪表盘及其所有视图。
+- **视图策略（view strategy）** 生成一个视图。
+- **分区策略（section strategy）** 在分区视图中生成一个分区。
 
-They work together. A dashboard strategy often generates a list of views that each use a view strategy, so each view is only built when someone opens it.
+它们协同工作。仪表盘策略通常会生成一个视图列表，每个视图都使用一个视图策略，这样每个视图只在有人打开时才构建。
 
-## How a strategy works
+## 策略的工作方式
 
-A strategy is a custom element with a static `generate()` method. It gets the strategy configuration and `hass`, and returns the configuration of what it generates: a dashboard, a view, or a section.
+策略是一个带有静态 `generate()` 方法的自定义元素（custom element）。它接收策略配置和 `hass`，并返回它所生成内容的配置：仪表盘、视图或分区。
 
-The tag name decides the kind: `ll-strategy-dashboard-<name>`, `ll-strategy-view-<name>`, or `ll-strategy-section-<name>`. The `<name>` is what follows `custom:` in the configuration. Everything in the `strategy` section, including your own options, is passed to `generate()` as `config`.
+标签名决定了类型：`ll-strategy-dashboard-<name>`、`ll-strategy-view-<name>` 或 `ll-strategy-section-<name>`。`<name>` 就是配置中 `custom:` 后面的内容。`strategy` 部分中的所有内容，包括你自己的选项，都会作为 `config` 传递给 `generate()`。
 
-Load your strategy as a [resource](/frontend/custom-ui/resources/), like a custom card.
+像自定义卡片一样，将你的策略作为[资源（resource）](/frontend/custom-ui/resources/)加载。
 
-The [built-in strategies](https://github.com/home-assistant/frontend/tree/dev/src/panels/lovelace/strategies) are good examples. The [map dashboard strategy](https://github.com/home-assistant/frontend/blob/dev/src/panels/lovelace/strategies/map/map-dashboard-strategy.ts) is a small one.
+[内置策略](https://github.com/home-assistant/frontend/tree/dev/src/panels/lovelace/strategies)是很好的示例。[地图仪表盘策略](https://github.com/home-assistant/frontend/blob/dev/src/panels/lovelace/strategies/map/map-dashboard-strategy.ts)是一个比较小的例子。
 
-## A dashboard strategy
+## 仪表盘策略
 
-A dashboard strategy returns a whole dashboard configuration:
+仪表盘策略返回整个仪表盘的配置：
 
 ```js
 class MyDemoDashboardStrategy extends HTMLElement {
@@ -55,7 +55,7 @@ customElements.define(
 );
 ```
 
-Use it as the configuration of a dashboard:
+将其用作仪表盘的配置：
 
 ```yaml
 strategy:
@@ -63,11 +63,11 @@ strategy:
   title: Generated dashboard
 ```
 
-[Register it](#register-your-strategy) with `strategyType: "dashboard"`, and users can pick it under **Community dashboards** in the dialog to add a dashboard.
+[注册它](#register-your-strategy)并指定 `strategyType: "dashboard"`，用户就可以在添加仪表盘的对话框中的 **社区仪表盘** 下选择它。
 
-### Suggest a title and icon
+### 建议标题和图标
 
-A dashboard strategy can suggest the title and icon of the new dashboard with a static `getCreateSuggestions(hass)`. Users can still change both before they create it.
+仪表盘策略可以通过静态方法 `getCreateSuggestions(hass)` 为新仪表盘建议标题和图标。用户在创建之前仍然可以修改这两者。
 
 ```js
 static getCreateSuggestions(hass) {
@@ -75,9 +75,9 @@ static getCreateSuggestions(hass) {
 }
 ```
 
-## A view strategy
+## 视图策略
 
-A view strategy returns the configuration of one view. Use it in a view of any dashboard:
+视图策略返回一个视图的配置。可以在任何仪表盘的视图中使用它：
 
 ```yaml
 views:
@@ -86,7 +86,7 @@ views:
       area: living_room
 ```
 
-The view strategy below shows the entities of one area. The dashboard strategy above it creates a view with that view strategy for every area. `hass.areas`, `hass.devices`, and `hass.entities` hold the registries, so neither has to fetch anything.
+下面的视图策略显示一个区域（area）的实体（entity）。它上面的仪表盘策略为每个区域创建一个使用该视图策略的视图。`hass.areas`、`hass.devices` 和 `hass.entities` 中保存着注册表（registry），因此两者都不需要获取任何数据。
 
 ```js
 class MyAreaDashboardStrategy extends HTMLElement {
@@ -130,11 +130,11 @@ customElements.define(
 customElements.define("ll-strategy-view-my-area", MyAreaViewStrategy);
 ```
 
-Both use the name `my-area`: one as a dashboard strategy, one as a view strategy. That is fine, because the kind is part of the tag name.
+两者都使用名称 `my-area`：一个作为仪表盘策略，一个作为视图策略。这没有问题，因为类型是标签名的一部分。
 
-## A section strategy
+## 分区策略
 
-A section strategy returns the configuration of one section, with its cards. Use it in a sections view, next to regular sections:
+分区策略返回一个分区及其卡片的配置。可以在分区视图中使用它，与常规分区并列：
 
 ```yaml
 views:
@@ -145,7 +145,7 @@ views:
           domain: light
 ```
 
-The section strategy below shows a tile for every registered entity of one domain, like all the lights:
+下面的分区策略为某个域（domain）的每个已注册实体显示一个磁贴，例如所有的灯：
 
 ```js
 class MyDomainSectionStrategy extends HTMLElement {
@@ -164,11 +164,11 @@ customElements.define(
 );
 ```
 
-[Register it](#register-your-strategy) with `strategyType: "section"`, and users can pick it under **Community sections** when they create a section and choose **Automatic section**. After they pick it, the section editor opens with your [settings](#settings).
+[注册它](#register-your-strategy)并指定 `strategyType: "section"`，用户在创建分区并选择 **自动分区** 时，就可以在 **社区分区** 下选择它。选择之后，分区编辑器会打开并显示你的[设置](#settings)。
 
-### Show a preview
+### 显示预览
 
-The dialog shows each section strategy as a tile with a live preview. To get one, add a static `getStubConfig(hass)` that returns a strategy configuration with good defaults. It can be async. The dialog passes it to `generate()` to render the preview, and the new section starts with it.
+对话框将每个分区策略显示为带有实时预览的磁贴。要实现这一点，请添加一个静态方法 `getStubConfig(hass)`，它返回一个带有良好默认值的策略配置。它可以是异步的。对话框会将其传递给 `generate()` 来渲染预览，新分区将以它作为初始配置。
 
 ```js
 static getStubConfig(hass) {
@@ -176,11 +176,11 @@ static getStubConfig(hass) {
 }
 ```
 
-Include `custom:` in the `type`, like in the configuration. Without `getStubConfig()`, or when it throws, the tile shows no preview. Pick defaults that show something in most homes.
+在 `type` 中包含 `custom:`，就像在配置中一样。如果没有 `getStubConfig()`，或者它抛出异常，磁贴将不显示预览。请选择在大多数家庭中都能显示一些内容的默认值。
 
-## Register your strategy
+## 注册你的策略
 
-Register your strategy in `window.customStrategies`, and users can pick it in the dashboard editor without writing any YAML:
+在 `window.customStrategies` 中注册你的策略，用户就可以在仪表盘编辑器中选择它，而无需编写任何 YAML：
 
 ```js
 window.customStrategies = window.customStrategies || [];
@@ -193,23 +193,23 @@ window.customStrategies.push({
 });
 ```
 
-| Key | Required | Meaning |
+| 键 | 是否必需 | 含义 |
 | --- | --- | --- |
-| `type` | Yes | The name of the strategy, without `custom:`. |
-| `strategyType` | Yes | `"dashboard"` or `"section"`. |
-| `name` | | The name in the dialog. |
-| `description` | | A short description below the name. |
-| `documentationURL` | | A link to your documentation. The frontend does not show it anywhere yet. |
+| `type` | 是 | 策略的名称，不含 `custom:`。 |
+| `strategyType` | 是 | `"dashboard"` 或 `"section"`。 |
+| `name` | | 对话框中显示的名称。 |
+| `description` | | 名称下方的一段简短描述。 |
+| `documentationURL` | | 指向你文档的链接。前端目前还不会在任何地方显示它。 |
 
-View strategies can't be picked in the editor yet, so there is no need to register them.
+视图策略目前还无法在编辑器中选择，因此无需注册它们。
 
-The resource has to be loaded for the dialog to see it. After adding or updating it, reload the page and open the dialog again.
+对话框要看到资源，必须先加载该资源。添加或更新之后，请重新加载页面并再次打开对话框。
 
-## When to generate again
+## 何时重新生成
 
-A strategy runs when the dashboard loads. By default, it runs again when the entity, device, area, or floor registry changes, so a new device shows up without a reload. State changes don't trigger it.
+策略在仪表盘加载时运行。默认情况下，当实体、设备、区域或楼层注册表发生变化时，它会再次运行，因此新设备无需重新加载即可显示。状态变化不会触发它。
 
-To change that, add a static `registryDependencies` with the registries your strategy depends on: any of `entities`, `devices`, `areas`, `floors`, `labels`, and `panels`. Use an empty list for a strategy that never needs to run again. For full control, add a static `shouldRegenerate(config, oldHass, newHass)` that returns `true` when the strategy should run again.
+要改变这一点，请添加一个静态属性 `registryDependencies`，其中包含你的策略所依赖的注册表：`entities`、`devices`、`areas`、`floors`、`labels` 和 `panels` 中的任意组合。对于永远不需要再次运行的策略，请使用空列表。若要完全控制，可以添加一个静态方法 `shouldRegenerate(config, oldHass, newHass)`，当策略应该再次运行时返回 `true`。
 
 ```js
 class MyDemoDashboardStrategy extends HTMLElement {
@@ -221,11 +221,11 @@ class MyDemoDashboardStrategy extends HTMLElement {
 }
 ```
 
-## Settings
+## 设置
 
-A strategy can have a visual editor for its options. Return an editor element from the static `getConfigElement()`. It works like a [card editor](/frontend/custom-ui/card-editor/#a-visual-editor-of-your-own): Home Assistant calls `setConfig()` with the strategy configuration and sets `hass`, and the editor fires `config-changed` with the new configuration.
+策略可以有一个针对其选项的可视化编辑器。从静态方法 `getConfigElement()` 返回一个编辑器元素。它的工作方式类似于[卡片编辑器](/frontend/custom-ui/card-editor/#a-visual-editor-of-your-own)：Home Assistant 使用策略配置调用 `setConfig()` 并设置 `hass`，编辑器则携带新配置触发 `config-changed` 事件。
 
-Give every section strategy an editor: it is the first thing users see after they pick your section in the dialog. Without one, they only get a YAML editor.
+请为每个分区策略提供编辑器：这是用户在对话框中选择你的分区后首先看到的东西。如果没有编辑器，他们只能使用 YAML 编辑器。
 
 ```js
 class MyDomainSectionStrategy extends HTMLElement {
@@ -239,22 +239,22 @@ class MyDomainSectionStrategy extends HTMLElement {
 }
 ```
 
-A dashboard strategy has two more static options:
+仪表盘策略还有两个额外的静态选项：
 
-- `configRequired = true`: the strategy can't work without settings. Home Assistant shows the editor before it creates the dashboard.
-- `noEditor = true`: the strategy has no settings to edit.
+- `configRequired = true`：该策略没有设置就无法工作。Home Assistant 会在创建仪表盘之前显示编辑器。
+- `noEditor = true`：该策略没有可编辑的设置。
 
-## Older names
+## 旧式命名
 
-Strategies written for older versions of Home Assistant look different. They still load, but write new ones as on this page:
+为旧版本 Home Assistant 编写的策略看起来有所不同。它们仍然可以加载，但请按照本页所述的方式编写新策略：
 
-- The tag name `ll-strategy-<name>`, without the kind. Home Assistant uses it when no element is registered under the tag name with the kind, like `ll-strategy-dashboard-<name>`.
-- `generateDashboard({ config, hass })` and `generateView({ view, config, hass })` instead of the static `generate()`. Home Assistant only calls them for a strategy without `generate()`. The strategy configuration is in `config.strategy` and `view.strategy`. Section strategies have no older form.
-- Options in an `options` key. A strategy configuration with only `type` and `options` reaches `generate()` with the options moved up, next to `type`.
+- 标签名 `ll-strategy-<name>`，不含类型。当没有元素以带类型的标签名（如 `ll-strategy-dashboard-<name>`）注册时，Home Assistant 会使用它。
+- 使用 `generateDashboard({ config, hass })` 和 `generateView({ view, config, hass })` 而不是静态的 `generate()`。Home Assistant 只对没有 `generate()` 的策略调用它们。策略配置位于 `config.strategy` 和 `view.strategy` 中。分区策略没有旧式形式。
+- 选项放在 `options` 键中。只包含 `type` 和 `options` 的策略配置在到达 `generate()` 时，选项会被上移到 `type` 旁边。
 
-## Tips
+## 提示
 
-- Keep `generate()` fast. It runs on every load, and the dashboard waits for it.
-- `hass` already has the areas, devices, and entities, in a short form. For data it doesn't have, like the full entity registry entries, use `hass.callWS()`. Do that once, in the dashboard strategy, and pass the result to your view strategies through their configuration.
-- A strategy can use any card, including your own custom cards.
-- Write tests for strategies. They are pure functions from data to configuration, which makes them easy to test.
+- 保持 `generate()` 快速。它在每次加载时都会运行，仪表盘会等待它完成。
+- `hass` 已经以简短形式包含了区域、设备和实体。对于它没有的数据，例如完整的实体注册表条目，请使用 `hass.callWS()`。在仪表盘策略中只执行一次，并通过配置将结果传递给你的视图策略。
+- 策略可以使用任何卡片，包括你自己的自定义卡片。
+- 为策略编写测试。它们是从数据到配置的纯函数，因此很容易测试。

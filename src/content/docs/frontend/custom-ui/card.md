@@ -1,16 +1,16 @@
 ---
-title: Custom cards
-description: Build your own dashboard card. The element, its configuration, sizing in the sections and masonry views, and the helpers the frontend offers.
+title: 自定义卡片
+description: 构建你自己的仪表盘卡片。包括元素、其配置、在分区视图和瀑布流视图中的尺寸，以及前端提供的辅助工具。
 order: 2
 source: https://github.com/home-assistant/frontend/blob/dev/src/panels/lovelace/custom-card-helpers.ts
 lastVerified: 2026-12-03
 ---
 
-A custom card is a custom element that Home Assistant puts on a dashboard, just like a built-in card. It gets its configuration and the state of Home Assistant, and renders whatever you want.
+自定义卡片是一个自定义元素，Home Assistant 会像放置内置卡片一样将它放到仪表盘上。它会获得自己的配置和 Home Assistant 的状态，并渲染你想要的任何内容。
 
-## A first card
+## 第一张卡片
 
-Create `www/state-card-example.js` in your configuration folder:
+在你的配置文件夹中创建 `www/state-card-example.js`：
 
 ```js
 class StateCardExample extends HTMLElement {
@@ -62,43 +62,43 @@ class StateCardExample extends HTMLElement {
 customElements.define("state-card-example", StateCardExample);
 ```
 
-[Register it as a resource](/frontend/custom-ui/resources/) with the URL `/local/state-card-example.js` and the type **JavaScript module**. Then add it to a dashboard in YAML:
+使用 URL `/local/state-card-example.js` 和类型 **JavaScript 模块** 将其注册为资源。然后以 YAML 格式将其添加到仪表盘：
 
 ```yaml
 type: custom:state-card-example
 entity: light.living_room
 ```
 
-The tag name you register, `state-card-example`, becomes the type `custom:state-card-example`.
+你注册的标签名 `state-card-example` 会成为类型 `custom:state-card-example`。
 
-`ha-card` is the element the built-in cards use for their background, border, and shadow. Use it, so your card looks like the others and follows the theme. Like every `ha-*` element, it is not a promised API, see [which tools to use](/frontend/custom-ui/#which-tools-to-use).
+`ha-card` 是内置卡片用于背景、边框和阴影的元素。使用它，你的卡片就会看起来和其他卡片一样，并遵循主题。像每个 `ha-*` 元素一样，它并不是有保证的 API，请参阅[使用哪些工具](/frontend/custom-ui/#which-tools-to-use)。
 
-## The card API
+## 卡片 API
 
-| Member | Required | What it does |
+| 成员 | 是否必需 | 作用 |
 | --- | --- | --- |
-| `setConfig(config)` | Yes | Receives the configuration. Called rarely: when the card is created, and when the configuration changes. Throw an `Error` for an invalid configuration. |
-| `hass` | | Set with a new `hass` object whenever the state of Home Assistant changes. That is often. Only update what changed. |
-| `getCardSize()` | | The height of the card in the masonry view, as a number or a promise of a number. 1 is 50 pixels. Defaults to 1. |
-| `getGridOptions()` | | The size of the card in the sections view. |
-| `preview` | | Set to `true` when the card is shown in the card editor. |
+| `setConfig(config)` | 是 | 接收配置。调用不频繁：在卡片创建时，以及配置发生变化时。配置无效时抛出 `Error`。 |
+| `hass` | | 每当 Home Assistant 的状态发生变化时，都会设置一个新的 `hass` 对象。这很频繁。只更新发生变化的内容。 |
+| `getCardSize()` | | 卡片在瀑布流视图（masonry view）中的高度，为一个数字或一个返回数字的 promise。1 表示 50 像素。默认为 1。 |
+| `getGridOptions()` | | 卡片在分区视图（sections view）中的尺寸。 |
+| `preview` | | 当卡片显示在卡片编辑器中时，设置为 `true`。 |
 
-The `hass` object is described in the [hass object reference](/frontend/reference/hass-object/). Its formatters, like `hass.formatEntityState()` and `hass.formatEntityName()`, turn states and names into text in the language and units of the user. Use them instead of showing raw states.
+`hass` 对象在 [hass 对象参考](/frontend/reference/hass-object/) 中描述。它的格式化器，例如 `hass.formatEntityState()` 和 `hass.formatEntityName()`，会按照用户的语言和单位将状态和名称转换为文本。请使用它们，而不是显示原始状态。
 
-## Sizing in the sections view
+## 在分区视图中的尺寸
 
-A section is a grid of 12 columns. Rows are 56 pixels high, with 8 pixels between them. `getGridOptions()` tells the grid how big your card is by default, and how far users can resize it:
+一个分区是一个 12 列的网格。每行高 56 像素，行与行之间间隔 8 像素。`getGridOptions()` 告诉网格你的卡片默认有多大，以及用户可以将其调整到什么程度：
 
-| Option | Default | Meaning |
+| 选项 | 默认值 | 含义 |
 | --- | --- | --- |
-| `columns` | `12` | Number of columns, or `"full"` for the full width. |
-| `rows` | `"auto"` | Number of rows. With `"auto"`, the card is as high as its content and can't be resized in height. |
-| `min_columns`, `max_columns` | | Limits for the width. |
-| `min_rows`, `max_rows` | | Limits for the height. |
+| `columns` | `12` | 列数，或使用 `"full"` 表示全宽。 |
+| `rows` | `"auto"` | 行数。使用 `"auto"` 时，卡片高度与其内容相同，并且无法调整高度。 |
+| `min_columns`, `max_columns` | | 宽度的限制。 |
+| `min_rows`, `max_rows` | | 高度的限制。 |
 
-Without `getGridOptions()`, the card takes the full width of the section, and its height follows its content.
+如果没有 `getGridOptions()`，卡片会占据分区的全宽，其高度随内容而定。
 
-Use multiples of 3 for `columns`, like 3, 6, 9, or 12. Those line up with the other cards. A card of `rows: 2` is 120 pixels high: two rows of 56 pixels and one gap of 8.
+`columns` 请使用 3 的倍数，例如 3、6、9 或 12。这些值会与其他卡片对齐。`rows: 2` 的卡片高 120 像素：两行 56 像素加上一个 8 像素的间隙。
 
 ```js
 getGridOptions() {
@@ -106,18 +106,18 @@ getGridOptions() {
 }
 ```
 
-## Sizing in the masonry view
+## 在瀑布流视图中的尺寸
 
-The masonry view places cards in columns, and uses `getCardSize()` to spread them evenly. When you ask another element for its size, wait until it is defined, because cards are loaded lazily:
+瀑布流视图将卡片放置在列中，并使用 `getCardSize()` 将它们均匀分布。当你向另一个元素询问其尺寸时，请等到它被定义后再询问，因为卡片是延迟加载的：
 
 ```js
 await customElements.whenDefined(element.localName);
 return element.getCardSize();
 ```
 
-## Get only the data you need
+## 只获取你需要的数据
 
-`hass` changes on every state change in the home, even when nothing your card shows changed. A card can ask for just a part of the data instead, by requesting a [context](/frontend/architecture/hass-and-contexts/). Fire a `context-request` event when the card is added to the page:
+`hass` 会在家中的每次状态变化时改变，即使你的卡片显示的内容没有任何变化。卡片可以通过请求 [上下文（context）](/frontend/architecture/hass-and-contexts/) 来只获取部分数据。当卡片被添加到页面时，触发一个 `context-request` 事件：
 
 ```js
 connectedCallback() {
@@ -141,11 +141,11 @@ disconnectedCallback() {
 }
 ```
 
-The callback gets the value of the context, and with `subscribe` set, it is called again on every change. Always unsubscribe when the card is removed. The keys of the contexts, like `states`, `entities`, `hassApi`, and `hassInternationalization`, are defined in [`src/data/context/index.ts`](https://github.com/home-assistant/frontend/blob/dev/src/data/context/index.ts).
+回调会获得上下文的值，并且在设置了 `subscribe` 后，每次变化时都会再次调用。卡片被移除时务必取消订阅。上下文的键，例如 `states`、`entities`、`hassApi` 和 `hassInternationalization`，定义在 [`src/data/context/index.ts`](https://github.com/home-assistant/frontend/blob/dev/src/data/context/index.ts)。
 
-## Card helpers
+## 卡片辅助工具
 
-The frontend offers a few helpers to custom cards, for example to create a built-in card inside yours:
+前端为自定义卡片提供了几个辅助工具，例如在你的卡片内创建内置卡片：
 
 ```js
 const helpers = await window.loadCardHelpers();
@@ -156,23 +156,23 @@ const card = helpers.createCardElement({
 card.hass = this._hass;
 ```
 
-`loadCardHelpers()` is available once the dashboard panel is loaded. It returns:
+`loadCardHelpers()` 在仪表盘面板加载后可用。它返回：
 
-- `createCardElement`, `createBadgeElement`, `createRowElement`, `createHeaderFooterElement`, and `createHuiElement`, to create built-in elements. An element created this way needs `hass` set, just like yours.
-- `showAlertDialog`, `showConfirmationDialog`, `showPromptDialog`, and `showEnterCodeDialog`, to open the standard dialogs.
-- `importMoreInfoControl`, to load the controls of the more-info dialog.
-- `computeCssColor` and `computeCssVariableName`, to turn a theme color name into CSS, the way the built-in cards do. `computeCssColor("red")` returns `var(--red-color)`, and `computeCssVariableName("red")` returns `--red-color`. A value that isn't a theme color name, like `#ff0000`, comes back unchanged.
-- `subscribeVisibility`, to follow [visibility conditions](#follow-visibility-conditions).
+- `createCardElement`、`createBadgeElement`、`createRowElement`、`createHeaderFooterElement` 和 `createHuiElement`，用于创建内置元素。以这种方式创建的元素需要设置 `hass`，就像你的元素一样。
+- `showAlertDialog`、`showConfirmationDialog`、`showPromptDialog` 和 `showEnterCodeDialog`，用于打开标准对话框。
+- `importMoreInfoControl`，用于加载更多信息对话框的控件。
+- `computeCssColor` 和 `computeCssVariableName`，用于按内置卡片的方式将主题颜色名称转换为 CSS。`computeCssColor("red")` 返回 `var(--red-color)`，`computeCssVariableName("red")` 返回 `--red-color`。不是主题颜色名称的值，例如 `#ff0000`，会原样返回。
+- `subscribeVisibility`，用于遵循[可见性条件](#follow-visibility-conditions)。
 
-Newer helpers are missing in older versions of Home Assistant. The color helpers are there from Home Assistant 2026.12, and `subscribeVisibility` is newer still. Check that a helper exists before you use it, and keep working without it.
+较新的辅助工具在旧版本的 Home Assistant 中不存在。颜色辅助工具从 Home Assistant 2026.12 开始提供，而 `subscribeVisibility` 还要更新。使用辅助工具前请检查它是否存在，并在它不存在时仍能正常工作。
 
-### Follow visibility conditions
+### 遵循可见性条件
 
-A card that shows or hides its own parts, like the rows of a list, can use the same conditions as the **Visibility** tab of the card editor. `subscribeVisibility(hass, conditions, onChange, context)` evaluates them and calls `onChange` with `"visible"`, `"hidden"`, or `"unknown"`, every time the result changes. It reports `"unknown"` until Home Assistant has answered.
+会显示或隐藏自身部分的卡片，例如列表的行，可以使用与卡片编辑器中 **可见性** 选项卡相同的条件。`subscribeVisibility(hass, conditions, onChange, context)` 会评估这些条件，并在结果每次变化时以 `"visible"`、`"hidden"` 或 `"unknown"` 调用 `onChange`。在 Home Assistant 给出回答之前，它会报告 `"unknown"`。
 
-It returns an object with two functions. Call `update(hass)` with every new `hass`, so the conditions the browser checks itself are checked again. Call `unsubscribe()` when the card is removed.
+它返回一个包含两个函数的对象。每次有新的 `hass` 时调用 `update(hass)`，以便重新检查由浏览器自行检查的条件。卡片被移除时调用 `unsubscribe()`。
 
-Subscribe only once the card is on the page and has its first `hass`, which often arrives after `connectedCallback()`. The helpers load asynchronously, so check again after they have loaded, in case the card was removed in the meantime:
+仅当卡片已在页面上并且有了第一个 `hass` 后再订阅，这个 `hass` 通常在 `connectedCallback()` 之后到达。辅助工具是异步加载的，因此请在它们加载完成后再次检查，以防卡片在此期间已被移除：
 
 ```js
 connectedCallback() {
@@ -213,22 +213,22 @@ async _subscribeVisibility() {
 }
 ```
 
-The optional `context` can hold an `entity_id`, for `state` and `numeric_state` conditions that leave out their entity.
+可选的 `context` 可以包含一个 `entity_id`，用于省略了实体的 `state` 和 `numeric_state` 条件。
 
-## Make it accessible
+## 确保可访问性
 
-People use dashboards with a screen reader, with only a keyboard, or on a phone with large text. [Accessibility](/design/foundations/accessibility/), in the Design area, has the requirements and frontend patterns to follow. For a custom card, most of it comes down to this:
+人们会使用屏幕阅读器、仅用键盘，或在开启大号文字的手机上使用仪表盘。设计（Design）区域中的[可访问性](/design/foundations/accessibility/)文档包含需要遵循的要求和前端模式。对于自定义卡片，大部分都可归结为以下几点：
 
-- Use native elements for controls, like `<button>` and `<input>`. They work with a keyboard and tell screen readers what they are. A `<div>` with a `click` listener does neither.
-- Give every control an accessible name. A button with visible text has one. A button with only an icon needs an `aria-label`.
-- Keep a visible focus ring. When you change the look of a control, give it a `:focus-visible` style in place of the one you remove.
-- Check every color pair for contrast in both light and dark themes. Prefer the theme variables so your card adapts to each theme.
+- 为控件使用原生元素，例如 `<button>` 和 `<input>`。它们支持键盘操作，并会告诉屏幕阅读器它们是什么。带有 `click` 监听器的 `<div>` 则两者都做不到。
+- 为每个控件提供可访问名称。带有可见文本的按钮本身就有名称。只有图标的按钮需要 `aria-label`。
+- 保留可见的焦点环。当你更改控件的外观时，请为其提供 `:focus-visible` 样式，以替代你移除的样式。
+- 在浅色和深色主题中检查每一组颜色的对比度。优先使用主题变量，以便你的卡片适应每个主题。
 
-The same goes for [card features](/frontend/custom-ui/card-feature/), badges, and the editor of your card.
+[卡片功能](/frontend/custom-ui/card-feature/)、徽章以及你卡片的编辑器也是如此。
 
-The built-in cards in the frontend do all of this, so they are the best example to follow. Look at a card close to yours in [`src/panels/lovelace/cards/`](https://github.com/home-assistant/frontend/tree/dev/src/panels/lovelace/cards), and its features in [`src/panels/lovelace/card-features/`](https://github.com/home-assistant/frontend/tree/dev/src/panels/lovelace/card-features), to see how they name their controls and handle focus.
+前端中的内置卡片都做到了这些，因此它们是最好的参考示例。在 [`src/panels/lovelace/cards/`](https://github.com/home-assistant/frontend/tree/dev/src/panels/lovelace/cards) 中查看一个与你相近的卡片，并在 [`src/panels/lovelace/card-features/`](https://github.com/home-assistant/frontend/tree/dev/src/panels/lovelace/card-features) 中查看它的功能，了解它们如何命名控件以及处理焦点。
 
-## Next steps
+## 后续步骤
 
-- Add a visual editor, and put your card in the card picker: [Card editor and picker](/frontend/custom-ui/card-editor/).
-- Add quick controls to the tile card: [Custom card features](/frontend/custom-ui/card-feature/).
+- 添加可视化编辑器，并将你的卡片放入卡片选择器：[卡片编辑器和选择器](/frontend/custom-ui/card-editor/)。
+- 为磁贴卡片添加快捷控件：[自定义卡片功能](/frontend/custom-ui/card-feature/)。

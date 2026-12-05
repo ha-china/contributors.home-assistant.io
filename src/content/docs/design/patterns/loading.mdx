@@ -1,28 +1,28 @@
 ---
-title: Loading
-description: How Home Assistant shows that something is on its way, from a spinner to a button that reports how its action went.
+title: 加载
+description: Home Assistant 如何表示某项操作正在进行中，从加载指示器到能报告操作结果的按钮。
 order: 2
 ---
 
 import Demo from "../../../../components/docs/Demo.astro";
 
-Your home is not always instant. A device takes a moment to answer, history has to be fetched, a backup takes minutes. A good wait tells people that something is happening, and where the result will show up.
+你的家并不总是即时响应。设备需要一点时间才能应答，历史记录需要获取，备份需要几分钟。一次好的等待会告诉人们：事情正在发生，结果将会出现在哪里。
 
-## When to use
+## 何时使用
 
-Show a loading state whenever people would otherwise look at a screen that seems stuck or empty. Pick the indicator by where the wait happens:
+当人们否则会盯着一个看起来卡住或空白的屏幕时，就显示加载状态。根据等待发生在哪里来选择指示器：
 
-- **A whole area loads, and you don't know how long it takes**: a [spinner](/design/components/spinner/).
-- **A button started an action that runs on the spot**: the button shows that it is busy.
-- **The action finishes in place and has nowhere else to show its result**: a [progress button](/design/components/progress-button/).
-- **Content loads into a layout you already know**, like rows of a table or the text of a tile: a skeleton, a grey placeholder in the shape of the content.
-- **An operation has several steps**: show progress through the steps, so people know how far along it is.
+- **整个区域都在加载，而且你不知道需要多久**：使用[加载指示器（spinner）](/design/components/spinner/)。
+- **按钮启动了一个就地执行的操作**：按钮显示自己正处于忙碌状态。
+- **操作就地完成，没有别的地方可以展示结果**：使用[进度按钮](/design/components/progress-button/)。
+- **内容加载到一个你已经熟悉的布局中**，比如表格的行或磁贴的文字：使用骨架屏，即一个与内容形状相同的灰色占位符。
+- **一项操作有多个步骤**：展示各步骤的进度，让人们知道进行到哪一步了。
 
-## How it works
+## 工作方式
 
-### Spinner
+### 加载指示器
 
-The spinner comes in four sizes: `tiny` (16 pixels), `small` (28), `medium` (48, the default), and `large` (68).
+加载指示器有四种尺寸：`tiny`（16 像素）、`small`（28）、`medium`（48，默认值）和 `large`（68）。
 
 <Demo>
   <ha-spinner size="tiny"></ha-spinner>
@@ -31,26 +31,26 @@ The spinner comes in four sizes: `tiny` (16 pixels), `small` (28), `medium` (48,
   <ha-spinner size="large"></ha-spinner>
 </Demo>
 
-### Busy buttons
+### 忙碌按钮
 
-A [button](/design/components/button/) with `loading` shows a spinner instead of its label and can't be selected again, so the action does not start twice. The confirmation dialogs of the frontend do this with their main button while the action runs.
+带有 `loading` 的[按钮](/design/components/button/)会用加载指示器代替其标签，并且无法再次被选中，因此操作不会启动两次。前端的确认对话框在操作运行期间就是这样处理其主按钮的。
 
-A progress button goes one step further. When the action is done, it shows a check mark on a green button or an alert icon on a red one, for two seconds. It says *that* something failed, not *why*. When people need to know why, also show an [error](/design/patterns/errors/).
+进度按钮更进一步。当操作完成后，它会在绿色按钮上显示一个对勾图标，或在红色按钮上显示一个警示图标，持续两秒。它只说明*失败了*，而不说明*为什么*。当人们需要知道原因时，还要显示一个[错误](/design/patterns/errors/)。
 
 <Demo>
   <ha-button loading>Save</ha-button>
   <ha-progress-button progress>Restart</ha-progress-button>
 </Demo>
 
-### Skeletons
+### 骨架屏
 
-A skeleton keeps the layout in place while the content loads, so nothing jumps around when it arrives. The frontend has `ha-skeleton`, with `ha-skeleton-text` and `ha-skeleton-icon` for the common shapes. Data tables, tiles, and the devices dashboard use them.
+骨架屏在内容加载期间保持布局不变，这样内容到达时不会发生跳动。前端提供 `ha-skeleton`，以及用于常见形状的 `ha-skeleton-text` 和 `ha-skeleton-icon`。数据表格、磁贴和设备仪表盘都使用它们。
 
-By default, a soft wave sweeps across the `effect="sheen"` skeletons on the page. It is one slanted wave from the top corner of the content on the side where text starts to the opposite bottom corner, with each skeleton showing its own slice of it. It flows from one skeleton into the next, starts again as soon as it reaches the end, and a skeleton that appears halfway through joins in rather than starting over.
+默认情况下，一道柔和的光波会扫过页面上 `effect="sheen"` 的骨架屏。它是一道斜向的波，从内容中文字起始一侧的顶部角落延伸到相对的底部角落，每个骨架屏显示它自己那一段。它从一个骨架屏流入下一个，到达末尾后立即重新开始，而中途出现的骨架屏会加入其中，而不是从头开始。
 
-When the content can draw itself before its data arrives, wrap it in `ha-skeleton-overlay` instead of building a skeleton by hand. It reads the skeleton from the content itself: each line of text, icon, image, drawing, and card feature gets its own piece, so the skeleton matches what will appear. Mark anything else that should be a piece, such as another control, with `data-skeleton`.
+当内容可以在数据到达之前自行绘制时，用 `ha-skeleton-overlay` 包裹它，而不是手工构建骨架屏。它会从内容本身读取骨架：每一行文字、图标、图像、绘图和卡片特性都会得到自己的一块，因此骨架屏与将要出现的内容相匹配。用 `data-skeleton` 标记其他也应作为一块的内容，例如另一个控件。
 
-<Demo layout="stack" caption="A row of a data table while it loads: ha-skeleton-icon and ha-skeleton-text.">
+<Demo layout="stack" caption="数据表格的一行在加载时的样子：ha-skeleton-icon 和 ha-skeleton-text。">
   <div style="display: flex; align-items: center; gap: 16px">
     <ha-skeleton-icon></ha-skeleton-icon>
     <ha-skeleton-text></ha-skeleton-text>
@@ -61,33 +61,33 @@ When the content can draw itself before its data arrives, wrap it in `ha-skeleto
   </div>
 </Demo>
 
-### Fading in
+### 淡入
 
-Loading indicators fade in rather than pop up, but not all at the same pace:
+加载指示器是淡入的，而不是突然弹出，但并非都以相同的节奏出现：
 
-- **A skeleton** fades in straight away, over about 300 milliseconds. It stands in for the content, so waiting would leave a gap where the layout should be.
-- **A spinner or progress bar** usually waits half a second before it fades in. Some slower areas, such as backups and updates, wait a full second. When the load finishes within that time, people never see a spinner flash on and off.
-- **The content itself** appears as soon as it arrives, without a fade of its own. Under `ha-skeleton-overlay`, each part fades in as its skeleton piece gives way, over `--ha-animation-duration-fast`: 150 milliseconds by default, and at once with reduced motion.
+- **骨架屏**会立即淡入，大约持续 300 毫秒。它代表内容本身，因此若再等待就会在布局应该出现的地方留下空白。
+- **加载指示器或进度条**通常先等半秒再淡入。某些较慢的区域，比如备份和更新，会等满一秒。当加载在该时间内完成时，人们就永远不会看到指示器一闪而过。
+- **内容本身**在到达时立即出现，没有自己的淡入。在 `ha-skeleton-overlay` 下，每一部分会在其骨架块让位时淡入，时长为 `--ha-animation-duration-fast`：默认 150 毫秒，在减少动态效果时则立即出现。
 
-### Where loading ends
+### 加载在哪里结束
 
-A loading state always ends in one of three places: the content, an [empty state](/design/patterns/empty-states/), or an [error](/design/patterns/errors/). Never leave a spinner running when the request failed, and never show "nothing here" while the data is still on its way.
+加载状态总是终结于三种结果之一：内容、[空状态](/design/patterns/empty-states/)或[错误](/design/patterns/errors/)。请求失败时绝不要让加载指示器继续转下去，数据还在路上时也绝不要显示“这里什么都没有”。
 
-Dashboard cards follow the same rule. Every card handles loading, an error, an unavailable entity, and an entity that does not exist.
+仪表盘卡片遵循同样的规则。每张卡片都要处理加载、错误、不可用的实体以及不存在的实体。
 
-## Accessibility
+## 无障碍
 
-- The spinner has the role of a progress bar, with a translated "Loading" label. Give a group of skeletons the same role and label, rather than visible "Loading" text.
-- Skeletons and spinners keep their meaning without motion. When people ask for reduced motion, the wave stops and content appears without fading. See [Motion](/design/foundations/motion/).
-- When loading ends in an error, show it as text people can read, not only as a red button.
+- 加载指示器具有进度条的角色，并带有翻译后的“正在加载”标签。给一组骨架屏赋予同样的角色和标签，而不是显示可见的“正在加载”文字。
+- 骨架屏和加载指示器在没有动态效果时仍保留其含义。当人们要求减少动态效果时，光波会停止，内容出现时也没有淡入。参见[动态效果](/design/foundations/motion/)。
+- 当加载以错误结束时，将其显示为人们可以阅读的文字，而不只是一个红色按钮。
 
-## Components
+## 组件
 
-- [Spinner](/design/components/spinner/)
-- [Button](/design/components/button/) and [progress button](/design/components/progress-button/)
-- [Alert](/design/components/alert/), when loading fails
+- [加载指示器](/design/components/spinner/)
+- [按钮](/design/components/button/)和[进度按钮](/design/components/progress-button/)
+- [提醒](/design/components/alert/)，在加载失败时使用
 
-## In code
+## 在代码中
 
 ```ts
 html`
@@ -99,9 +99,9 @@ html`
 `;
 ```
 
-When the action of a progress button is done, call `actionSuccess()` or `actionError()` on it. The skeletons, `ha-skeleton`, `ha-skeleton-text`, and `ha-skeleton-icon`, live in `src/components/skeleton/`.
+当进度按钮的操作完成时，对它调用 `actionSuccess()` 或 `actionError()`。骨架屏 `ha-skeleton`、`ha-skeleton-text` 和 `ha-skeleton-icon` 位于 `src/components/skeleton/` 中。
 
-Wrap a loading indicator in `ha-fade-in`, from `src/components/animation/`, to fade it in:
+将加载指示器包裹在 `ha-fade-in` 中（来自 `src/components/animation/`）以使其淡入：
 
 ```ts
 html`
@@ -114,7 +114,7 @@ html`
 `;
 ```
 
-Wrap content that draws before its data arrives in `ha-skeleton-overlay`, also in `src/components/skeleton/`. It gives the skeleton the progress bar role and the translated label itself:
+将数据到达之前就自行绘制的内容包裹在 `ha-skeleton-overlay` 中，它同样位于 `src/components/skeleton/`。它会自己为骨架屏赋予进度条角色和翻译后的标签：
 
 ```ts
 html`
@@ -124,7 +124,7 @@ html`
 `;
 ```
 
-- Turn it on with `loading`, or fire a `skeleton-loading` event from inside the content with `fireEvent(this, "skeleton-loading", { loading: true })`, then `{ loading: false }` when it's done. The nearest overlay picks it up. Use `fireEvent`, as the event has to bubble and cross shadow roots to get there.
-- Mark an element with `data-skeleton="none"` to leave it out and showing, `keep` to leave it showing but read what's inside it, or `text`, `round`, or `block` to draw it as one piece of that shape.
-- Put your own skeleton in the `skeleton` slot to use it instead of the one read from the content.
-- Call `refresh()` when the content changes without changing size, so the skeleton is read again.
+- 用 `loading` 打开它，或者从内容内部触发 `skeleton-loading` 事件：`fireEvent(this, "skeleton-loading", { loading: true })`，完成后触发 `{ loading: false }`。最近的覆盖层会接收它。请使用 `fireEvent`，因为该事件必须冒泡并穿过影子根才能到达那里。
+- 用 `data-skeleton="none"` 标记一个元素，使其被排除并保持显示；用 `keep` 使其保持显示但读取其内部内容；或用 `text`、`round` 或 `block` 将其绘制为该形状的一块。
+- 将你自己的骨架屏放入 `skeleton` 插槽，以替代从内容读取的骨架屏。
+- 当内容发生变化但尺寸不变时，调用 `refresh()`，以便重新读取骨架屏。

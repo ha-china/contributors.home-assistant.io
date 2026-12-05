@@ -1,14 +1,14 @@
 ---
-title: The integration manifest
-description: Every key of manifest.json, what it does, and which values it accepts.
-sidebarLabel: Manifest
-sidebarGroup: Reference
+title: 集成清单
+description: manifest.json 的每一个键、它的作用以及它接受哪些值。
+sidebarLabel: 清单
+sidebarGroup: 参考
 order: 1
 ---
 
-Every integration has a [manifest](/glossary/manifest/): a `manifest.json` file in the integration folder that tells Home Assistant what the integration is, what it needs, and how it can be discovered. Home Assistant reads it before it loads any code.
+每个集成都有一个[清单（manifest）](/glossary/manifest/)：集成文件夹中的一个 `manifest.json` 文件，告诉 Home Assistant 这个集成是什么、需要什么，以及如何被发现。Home Assistant 在加载任何代码之前会先读取它。
 
-Here is the manifest of the AirGradient integration:
+下面是 AirGradient 集成的清单：
 
 ```json
 {
@@ -25,67 +25,67 @@ Here is the manifest of the AirGradient integration:
 }
 ```
 
-Hassfest, the validation script of core, checks every manifest. It requires the keys to be sorted: `domain`, then `name`, then everything else in alphabetical order. Run `python3 -m script.hassfest` to check yours, and it sorts the keys for you.
+Hassfest 是核心的校验脚本，它会检查每一个清单。它要求键必须排序：先是 `domain`，然后是 `name`，其余所有键按字母顺序排列。运行 `python3 -m script.hassfest` 来检查你的清单，它会为你排序键。
 
-## Required keys
+## 必需的键
 
 ### domain
 
-The short, unique name of the integration, made of lowercase letters, numbers, and underscores, like `mobile_app`. It must match the name of the folder the manifest is in, and it can never change: config entries, entity IDs, and user automations all refer to it.
+集成的简短、唯一名称，由小写字母、数字和下划线组成，例如 `mobile_app`。它必须与清单所在文件夹的名称一致，且永远不能更改：配置条目、实体 ID 以及用户的自动化都引用它。
 
 ### name
 
-The name users see. Use the name of the product or service, and follow these rules:
+用户看到的名称。使用产品或服务的名称，并遵循以下规则：
 
-- If a product or service has both a local and a cloud integration, the cloud one adds "Cloud" to its name, like **LIFX Cloud**.
-- The local one (or one that supports both local and cloud) uses the plain name, like **LIFX**. Do not add "Local".
-- An integration for a product or service that is cloud based by nature uses its name as is, like **iCloud**, not **iCloud Cloud**.
+- 如果某个产品或服务同时有本地集成和云端集成，云端集成会在名称后加上 "Cloud"，例如 **LIFX Cloud**。
+- 本地集成（或同时支持本地和云端的集成）使用普通名称，例如 **LIFX**。不要加上 "Local"。
+- 对于本质上基于云端的产品或服务，其集成直接使用其名称，例如 **iCloud**，而不是 **iCloud Cloud**。
 
 ### codeowners
 
-A list of GitHub usernames or team names, like `["@frenck"]`, of the people responsible for the integration. They are notified of issues and pull requests. Add at least yourself. Integrations at the Silver tier of the quality scale and above must have at least one integration owner.
+一组 GitHub 用户名或团队名称，例如 `["@frenck"]`，即负责该集成的人员。他们会收到问题和拉取请求的通知。至少要把你自己加进去。质量等级达到 Silver 及以上的集成必须至少有一位集成负责人。
 
 ### documentation
 
-The URL of the documentation. For integrations in core, this is `https://www.home-assistant.io/integrations/<domain>`. A custom integration must point to its own documentation, served over `https`.
+文档的 URL。对于核心中的集成，这是 `https://www.home-assistant.io/integrations/<domain>`。自定义集成必须指向它自己的文档，并通过 `https` 提供。
 
 ### iot_class
 
-The [IoT class](/glossary/iot-class/): how the integration talks to the device or service. Required for every integration that connects to something.
+[IoT 类别](/glossary/iot-class/)：集成如何与设备或服务通信。每个连接到某物的集成都需要。
 
-| Value | Meaning |
+| 值 | 含义 |
 | --- | --- |
-| `local_polling` | Talks directly to the device, and asks for updates at an interval |
-| `local_push` | Talks directly to the device, which tells Home Assistant when something changes |
-| `cloud_polling` | Goes through the cloud, and asks for updates at an interval |
-| `cloud_push` | Goes through the cloud, which tells Home Assistant when something changes |
-| `assumed_state` | Home Assistant cannot get the state, so it assumes the state of the last command |
-| `calculated` | Does not talk to anything, it calculates its result |
+| `local_polling` | 直接与设备通信，并按一定间隔请求更新 |
+| `local_push` | 直接与设备通信，由设备在发生变化时通知 Home Assistant |
+| `cloud_polling` | 通过云端，并按一定间隔请求更新 |
+| `cloud_push` | 通过云端，由云端在发生变化时通知 Home Assistant |
+| `assumed_state` | Home Assistant 无法获取状态，因此假定为最后一次命令的状态 |
+| `calculated` | 不与任何东西通信，自行计算结果 |
 
-## Setup and type
+## 设置与类型
 
 ### integration_type
 
-What the integration is about. Integrations in core with a config flow must set it. When it is missing, Home Assistant treats the integration as a `hub`, but set it anyway.
+集成的性质。核心中带配置流程的集成必须设置它。当它缺失时，Home Assistant 会将集成视为 `hub`，但无论如何都要设置它。
 
-| Value | Use it for |
+| 值 | 用于 |
 | --- | --- |
-| `device` | A single device per config entry, like ESPHome |
-| `hub` | A gateway to multiple devices or services, like Philips Hue |
-| `service` | A single service per config entry, like DuckDNS |
-| `helper` | An entity that helps users with automations, like a derivative or group |
-| `entity` | A basic entity platform, like `sensor` or `light`. Should generally not be used. |
-| `hardware` | A hardware integration, like Raspberry Pi. Should generally not be used. |
-| `system` | Reserved for system integrations. Should generally not be used. |
-| `virtual` | Not an integration at all, but a pointer to another one. See [virtual integrations](#virtual-integrations). |
+| `device` | 每个配置条目对应单个设备，例如 ESPHome |
+| `hub` | 通往多个设备或服务的网关，例如 Philips Hue |
+| `service` | 每个配置条目对应单个服务，例如 DuckDNS |
+| `helper` | 帮助用户完成自动化的实体，例如导数或组 |
+| `entity` | 基本的实体平台，例如 `sensor` 或 `light`。一般不应使用。 |
+| `hardware` | 硬件集成，例如 Raspberry Pi。一般不应使用。 |
+| `system` | 保留给系统集成。一般不应使用。 |
+| `virtual` | 本身不是集成，而是指向另一个集成。参见[虚拟集成](#virtual-integrations)。 |
 
-The difference between a `hub` and a `device` or `service` is what one config entry represents: a hub gives access to many devices or services, the others provide exactly one.
+`hub` 与 `device` 或 `service` 的区别在于一个配置条目代表什么：hub 提供对许多设备或服务的访问，其他类型则恰好提供一个。
 
 ### categories
 
-The categories people find the integration by, on the integrations page of the website, in the app, and in the Marketplace. Each entry is a category, like `energy`, or a category with a subcategory, like `energy.meters_monitoring`. The first entry is the primary category: the one that says best what the integration is for.
+人们在网站、应用和 Marketplace 的集成页面上找到该集成所依据的类别。每一项是一个类别，例如 `energy`，或带子类别的类别，例如 `energy.meters_monitoring`。第一项是主要类别：最能说明该集成用途的类别。
 
-Here are the categories of the Shelly integration:
+下面是 Shelly 集成的类别：
 
 ```json title="manifest.json"
 {
@@ -97,23 +97,23 @@ Here are the categories of the Shelly integration:
 }
 ```
 
-Hassfest checks that:
+Hassfest 检查：
 
-- There are one to three entries, without duplicates.
-- Every entry is a known category or subcategory.
-- A category is not listed next to one of its own subcategories, like `energy` with `energy.meters_monitoring`.
-- Entity, system, and virtual integrations don't have the key.
-- Every other integration in core has the key. For a custom integration, it is optional.
+- 有一到三个条目，且没有重复。
+- 每个条目都是已知的类别或子类别。
+- 不会把某个类别和它自己的子类别并列列出，例如 `energy` 与 `energy.meters_monitoring` 并列。
+- 实体、系统和虚拟集成没有这个键。
+- 核心中其他所有集成都有这个键。对于自定义集成，它是可选的。
 
-Most of these checks need the list of categories from core, so hassfest only runs them when it validates inside a core checkout. The hassfest GitHub action for custom integrations does. For a custom integration, an unknown category is a warning in hassfest instead of an error, so a category that changes in core doesn't fail hassfest in your repository. The [HACS action](/marketplace/reference/validation/) does fail on an unknown category.
+这些检查大多需要核心中的类别列表，因此 hassfest 只在核心检出目录内校验时才运行它们。面向自定义集成的 hassfest GitHub action 会这样做。对于自定义集成，未知类别在 hassfest 中是警告而不是错误，因此核心中发生变化的类别不会让你的仓库中的 hassfest 失败。[HACS action](/marketplace/reference/validation/) 则会在类别未知时失败。
 
-See [integration categories](/core/integrations/categories/) for every category, and for how to choose the right ones.
+参见[集成类别](/core/integrations/categories/)了解所有类别，以及如何选择正确的类别。
 
 ### connectivity
 
-How Home Assistant reaches the devices or service of the integration, like `zigbee`, `bluetooth`, or `cloud`. List every way the integration can reach them.
+Home Assistant 如何访问该集成的设备或服务，例如 `zigbee`、`bluetooth` 或 `cloud`。列出该集成能够访问它们的每一种方式。
 
-Here is the connectivity of the devolo Home Control integration. It signs in to the devolo cloud, and controls Z-Wave devices through a devolo gateway:
+下面是 devolo Home Control 集成的连接方式。它登录 devolo 云端，并通过 devolo 网关控制 Z-Wave 设备：
 
 ```json title="manifest.json"
 {
@@ -121,47 +121,47 @@ Here is the connectivity of the devolo Home Control integration. It signs in to 
 }
 ```
 
-Hassfest checks that:
+Hassfest 检查：
 
-- There is at least one entry, without duplicates.
-- Every entry is a known connectivity value.
-- Entity and system integrations don't have the key.
-- Virtual integrations don't have the key. They show the connectivity of the integration they point to.
+- 至少有一个条目，且没有重复。
+- 每个条目都是已知的连接方式值。
+- 实体和系统集成没有这个键。
+- 虚拟集成没有这个键。它们会显示所指向的集成的连接方式。
 
-The key is optional, also for integrations in core. Like with categories, hassfest only checks the values inside a core checkout, and for a custom integration an unknown value is a warning instead of an error. The [HACS action](/marketplace/reference/validation/) does fail on an unknown value.
+这个键是可选的，对于核心中的集成也是如此。与类别类似，hassfest 只在核心检出目录内检查这些值，对于自定义集成，未知值只会作为警告而不是错误。[HACS action](/marketplace/reference/validation/) 则会在值未知时失败。
 
-People see the connectivity on the documentation page of an integration in core, and in the Marketplace, which can filter custom integrations on it. The Marketplace catalog leaves out values it doesn't know.
+人们会在核心集成的文档页面上以及 Marketplace 中看到连接方式，Marketplace 可以据此筛选自定义集成。Marketplace 目录会略去它不认识的值。
 
-See [integration connectivity](/core/integrations/connectivity/) for every value, and for how to choose the right ones.
+参见[集成连接方式](/core/integrations/connectivity/)了解所有值，以及如何选择正确的值。
 
 ### config_flow
 
-Set `"config_flow": true` when the integration has a `config_flow.py`, so users can add it from the UI. See [config flow](/core/integrations/config-flow/).
+当集成带有 `config_flow.py` 时，设置 `"config_flow": true`，这样用户就能从 UI 添加它。参见[配置流程](/core/integrations/config-flow/)。
 
 ### single_config_entry
 
-Set `"single_config_entry": true` when the integration supports only one config entry. Home Assistant then stops users from adding a second one.
+当集成只支持一个配置条目时，设置 `"single_config_entry": true`。Home Assistant 随后会阻止用户添加第二个。
 
-## Dependencies and requirements
+## 依赖与需求
 
 ### requirements
 
-A list of Python packages the integration needs, in `pip` format and pinned to an exact version, like `["airgradient==0.10.0"]`. Home Assistant installs them before it loads the integration. If installing fails, the integration does not load.
+集成所需的 Python 包列表，采用 `pip` 格式并固定到确切版本，例如 `["airgradient==0.10.0"]`。Home Assistant 会在加载集成之前安装它们。如果安装失败，集成将不会加载。
 
-A custom integration should only list requirements that are not already requirements of Home Assistant itself.
+自定义集成只应列出 Home Assistant 本身尚未作为依赖的包。
 
-While you work on a library, you can test your integration against a version that is not on PyPI yet. Install it yourself and tell Home Assistant not to replace it. Run this from your core checkout, with the library in a folder next to it:
+在开发库的过程中，你可以针对尚未发布到 PyPI 的版本测试你的集成。自行安装它，并告诉 Home Assistant 不要替换它。在你的核心检出目录中运行以下命令，并将库放在其旁边的文件夹中：
 
 ```shell
 uv pip install -e ../my-library
 hass --skip-pip-packages my-library
 ```
 
-To keep Home Assistant from installing or replacing any package at all, start it with `hass --skip-pip` instead.
+要完全阻止 Home Assistant 安装或替换任何包，请改用 `hass --skip-pip` 启动它。
 
-In the development container, the folder next to your checkout does not exist: see [try your library in Home Assistant](/core/integrations/api-library/#try-your-library-in-home-assistant).
+在开发容器中，检出目录旁边的文件夹并不存在：参见[在 Home Assistant 中试用你的库](/core/integrations/api-library/#try-your-library-in-home-assistant)。
 
-Or point the requirement to a git reference, which can be a branch, tag, or commit:
+或者将需求指向某个 git 引用，它可以是分支、标签或提交：
 
 ```json
 {
@@ -171,35 +171,35 @@ Or point the requirement to a git reference, which can be a branch, tag, or comm
 }
 ```
 
-Do not submit a pull request with a git requirement. Publish the library on PyPI first.
+不要提交带有 git 需求的拉取请求。请先将库发布到 PyPI。
 
 ### dependencies
 
-Other integrations that must be set up before this one loads. Use it when your integration cannot work without the other one, for example because it needs webhooks (`webhook`) or the MQTT connection (`mqtt`). It does not guarantee that the config entries of the other integration are set up yet.
+必须在此集成加载之前完成设置的其他集成。当你的集成离开另一个集成就无法工作时使用它，例如因为它需要 webhook（`webhook`）或 MQTT 连接（`mqtt`）。它并不保证另一个集成的配置条目已经设置完成。
 
 ### after_dependencies
 
-Integrations your integration can use, but does not need. If they are configured, Home Assistant sets them up first. Either way, their requirements are installed, so you can safely import from them. For example, `camera` lists `media_player`: if `media_player` is configured, it loads before `camera`, and if not, `camera` loads anyway.
+你的集成可以使用、但并非必需的集成。如果它们已配置，Home Assistant 会先设置它们。无论是否配置，它们的依赖都会被安装，因此你可以安全地从它们导入。例如，`camera` 列出了 `media_player`：如果 `media_player` 已配置，它会在 `camera` 之前加载；如果没有配置，`camera` 仍会照常加载。
 
-Hassfest checks that an integration you import from is listed in `dependencies` or `after_dependencies`, with exceptions. You can import from entity platform integrations, like `sensor` or `light`, and from a set of internal integrations, like `webhook` or `zone`, without listing them. The full list is `ALLOWED_USED_COMPONENTS` in [`script/hassfest/dependencies.py`](https://github.com/home-assistant/core/blob/dev/script/hassfest/dependencies.py). That only covers the import: if your integration needs one of them set up, like `webhook`, list it anyway. Never list `homeassistant` or `persistent_notification` in `dependencies`. They always load, and hassfest rejects them there. Integrations in core can only list other integrations in core. Custom integrations can also list custom ones.
+Hassfest 检查你所导入的集成是否列在 `dependencies` 或 `after_dependencies` 中，但有例外。你可以从实体平台集成（例如 `sensor` 或 `light`）以及一组内部集成（例如 `webhook` 或 `zone`）导入，而无需列出它们。完整列表是 [`script/hassfest/dependencies.py`](https://github.com/home-assistant/core/blob/dev/script/hassfest/dependencies.py) 中的 `ALLOWED_USED_COMPONENTS`。这只涵盖导入：如果你的集成需要其中一个完成设置，例如 `webhook`，仍然要列出它。绝不要在 `dependencies` 中列出 `homeassistant` 或 `persistent_notification`。它们总是会被加载，hassfest 会在那里拒绝它们。核心中的集成只能列出核心中的其他集成。自定义集成也可以列出其他自定义集成。
 
 ### loggers
 
-A list of the logger names your requirements use in their `logging.getLogger` calls, like `["aiohue"]`. Home Assistant uses it to connect log messages of a library to your integration, for example when a user enables debug logging for it.
+你的依赖在调用 `logging.getLogger` 时使用的日志记录器名称列表，例如 `["aiohue"]`。Home Assistant 用它把库的日志消息关联到你的集成，例如当用户为其启用调试日志时。
 
-## Quality and status
+## 质量与状态
 
 ### quality_scale
 
-The tier of the [integration quality scale](/core/quality-scale/) the integration reaches: `bronze`, `silver`, `gold`, or `platinum`. New integrations must reach at least `bronze`. The values `internal`, `legacy`, `custom`, and `no_score` are reserved for special cases.
+集成达到的[集成质量等级](/core/quality-scale/)层级：`bronze`、`silver`、`gold` 或 `platinum`。新集成必须至少达到 `bronze`。值 `internal`、`legacy`、`custom` 和 `no_score` 保留给特殊情况。
 
 ### disabled
 
-A short reason that keeps the integration from loading, like `"Library is broken with the latest firmware"`. Home Assistant logs the reason.
+阻止集成加载的简短原因，例如 `"Library is broken with the latest firmware"`。Home Assistant 会记录该原因。
 
 ### preview_features
 
-Labs preview features the integration offers: experimental features that users turn on themselves before they become a normal part of the integration. Each key is the slug of a feature, with optional links for feedback, more information, and reporting issues. See [Labs](/core/development/labs/) for the full workflow.
+集成提供的 Labs 预览功能：在成为集成的常规部分之前，由用户自行开启的实验性功能。每个键是一个功能的 slug，并可选地带有用于反馈、更多信息和报告问题的链接。参见 [Labs](/core/development/labs/) 了解完整工作流程。
 
 ```json
 {
@@ -213,30 +213,30 @@ Labs preview features the integration offers: experimental features that users t
 }
 ```
 
-## Custom integrations only
+## 仅限自定义集成
 
-These keys are only valid in custom integrations:
+这些键只在自定义集成中有效：
 
-- `version`: required. A version that [AwesomeVersion](https://github.com/ludeeus/awesomeversion) understands, like `"1.2.0"` (SemVer) or `"2026.10.1"` (CalVer).
-- `issue_tracker`: the URL where users report issues. Integrations in core leave it out, Home Assistant links to the core repository.
-- `import_executor`: Home Assistant imports integrations in an executor, so a slow import does not block the [event loop](/glossary/event-loop/). Set it to `false` only if your integration must be imported in the event loop.
+- `version`：必需。[AwesomeVersion](https://github.com/ludeeus/awesomeversion) 能够理解的版本，例如 `"1.2.0"`（SemVer）或 `"2026.10.1"`（CalVer）。
+- `issue_tracker`：用户报告问题的 URL。核心中的集成省略它，Home Assistant 会链接到核心仓库。
+- `import_executor`：Home Assistant 在 executor 中导入集成，这样缓慢的导入不会阻塞[事件循环](/glossary/event-loop/)。只有当你的集成必须在事件循环中导入时，才将其设为 `false`。
 
-## Discovery
+## 发现
 
-These keys tell Home Assistant how to recognize your devices, and start your config flow when one is found. The values must follow a few rules (some lowercase, some uppercase), which hassfest checks. [Discovery](/core/integrations/discovery/) explains what happens next.
+这些键告诉 Home Assistant 如何识别你的设备，并在发现设备时启动你的配置流程。这些值必须遵循一些规则（有些要求小写，有些要求大写），hassfest 会检查它们。[发现](/core/integrations/discovery/)解释了接下来会发生什么。
 
 ### bluetooth
 
-A list of matchers. A device matches when it matches every key of at least one matcher.
+一组匹配器。当设备匹配至少一个匹配器的每一个键时，即视为匹配。
 
-| Key | Matches |
+| 键 | 匹配 |
 | --- | --- |
-| `local_name` | The advertised name. Supports wildcards, but not in the first three characters. |
-| `service_uuid` | A 128-bit service UUID, in lowercase |
-| `service_data_uuid` | A 128-bit service data UUID, in lowercase |
-| `manufacturer_id` | The manufacturer ID, as an integer |
-| `manufacturer_data_start` | The first bytes of the manufacturer data, as a list of integers from 0 to 255 |
-| `connectable` | Set to `false` if the device only needs advertisements. Defaults to `true`. |
+| `local_name` | 广播的名称。支持通配符，但不支持在前三个字符中使用。 |
+| `service_uuid` | 128 位服务 UUID，小写 |
+| `service_data_uuid` | 128 位服务数据 UUID，小写 |
+| `manufacturer_id` | 制造商 ID，整数 |
+| `manufacturer_data_start` | 制造商数据的前几个字节，为 0 到 255 的整数列表 |
+| `connectable` | 如果设备只需要广播，设为 `false`。默认为 `true`。 |
 
 ```json
 {
@@ -247,11 +247,11 @@ A list of matchers. A device matches when it matches every key of at least one m
 }
 ```
 
-To match a 16-bit UUID, turn it into a 128-bit one: replace the third and fourth byte of `00000000-0000-1000-8000-00805f9b34fb` with it. The 16-bit UUID `0xfd3d` becomes `0000fd3d-0000-1000-8000-00805f9b34fb`.
+要匹配 16 位 UUID，将它转换为 128 位：用该 UUID 替换 `00000000-0000-1000-8000-00805f9b34fb` 的第三和第四个字节。16 位 UUID `0xfd3d` 会变成 `0000fd3d-0000-1000-8000-00805f9b34fb`。
 
 ### zeroconf
 
-A list of mDNS service types. An item is either a string, or an object with a `type` and filters. Use filters for generic types like `_http._tcp.local.`, so you do not get every web server on the network.
+一组 mDNS 服务类型。每一项要么是字符串，要么是带有 `type` 和过滤器的对象。对 `_http._tcp.local.` 这样的通用类型使用过滤器，这样你就不会收到网络上的每一个 Web 服务器。
 
 ```json
 {
@@ -266,11 +266,11 @@ A list of mDNS service types. An item is either a string, or an object with a `t
 }
 ```
 
-Filters on `name` and in `properties` must be lowercase, and can use wildcards. The filters `macaddress`, `model`, and `manufacturer` at the top level of an item are deprecated: use `properties` instead.
+对 `name` 的过滤器以及在 `properties` 中的过滤器必须小写，并且可以使用通配符。位于条目顶层的 `macaddress`、`model` 和 `manufacturer` 过滤器已弃用：请改用 `properties`。
 
 ### ssdp
 
-A list of matchers on the SSDP headers `st`, `usn`, `ext`, and `server` (in lowercase), and on fields of the UPnP device description, like `manufacturer` or `deviceType`. A device matches when it matches every key of at least one matcher.
+一组针对 SSDP 头 `st`、`usn`、`ext` 和 `server`（小写）以及 UPnP 设备描述字段（例如 `manufacturer` 或 `deviceType`）的匹配器。当设备匹配至少一个匹配器的每一个键时，即视为匹配。
 
 ```json
 {
@@ -286,7 +286,7 @@ A list of matchers on the SSDP headers `st`, `usn`, `ext`, and `server` (in lowe
 
 ### homekit
 
-Model names of HomeKit devices. A device matches when its full model name, or the first word of it (up to a space or hyphen), is in the list. A model can also be a pattern with wildcards, like `LIFX*`. You do not need to speak the HomeKit protocol: you can talk to the device in any way you like. Once your integration matches a model, the discovery info of a device that is not paired with HomeKit no longer goes to integrations that listen for the HomeKit zeroconf type.
+HomeKit 设备的型号名称。当设备的完整型号名称，或其第一个词（到空格或连字符为止）在列表中时，即视为匹配。型号也可以是带通配符的模式，例如 `LIFX*`。你不需要实现 HomeKit 协议：你可以用任何你喜欢的方式与设备通信。一旦你的集成匹配了某个型号，未与 HomeKit 配对的设备的发现信息就不再发送给监听 HomeKit zeroconf 类型的集成。
 
 ```json
 {
@@ -298,7 +298,7 @@ Model names of HomeKit devices. A device matches when its full model name, or th
 
 ### lorawan
 
-A list of LoRaWAN matchers. Each matcher is a pair of a stack, like `"chirpstack"` or `"tts"`, and the brand ID the network server uses for your vendor, as a string or an integer. Your integration needs `config_flow` set to `true`, and `lorawan` in its `dependencies`.
+一组 LoRaWAN 匹配器。每个匹配器是一个栈（例如 `"chirpstack"` 或 `"tts"`）与网络服务器为你的厂商使用的品牌 ID（字符串或整数）组成的配对。你的集成需要将 `config_flow` 设为 `true`，并在其 `dependencies` 中包含 `lorawan`。
 
 ```json
 {
@@ -308,11 +308,11 @@ A list of LoRaWAN matchers. Each matcher is a pair of a stack, like `"chirpstack
 }
 ```
 
-A device that matches one of the pairs starts the `integration_discovery` step of your config flow. The matcher only selects your integration: your library decides which models it supports. See [LoRaWAN devices](/core/internals/lorawan/).
+匹配其中一个配对的设备会启动你配置流程的 `integration_discovery` 步骤。匹配器只负责选择你的集成：由你的库决定它支持哪些型号。参见 [LoRaWAN 设备](/core/internals/lorawan/)。
 
 ### mqtt
 
-A list of MQTT topics to subscribe to for discovery. Add `mqtt` to `dependencies` (or `after_dependencies`) as well.
+一组用于发现而订阅的 MQTT 主题。同时要在 `dependencies`（或 `after_dependencies`）中添加 `mqtt`。
 
 ```json
 {
@@ -320,11 +320,11 @@ A list of MQTT topics to subscribe to for discovery. Add `mqtt` to `dependencies
 }
 ```
 
-Before your integration subscribes to topics itself, wait for the MQTT client with `await mqtt.async_wait_for_mqtt_client(hass)`. It waits while MQTT is being set up, and returns `True` once the client is available, or `False` when MQTT is not set up or does not become available in time.
+在你的集成自行订阅主题之前，请使用 `await mqtt.async_wait_for_mqtt_client(hass)` 等待 MQTT 客户端。它会在 MQTT 正在设置时等待，并在客户端可用时返回 `True`，或者在 MQTT 未设置或未能及时可用时返回 `False`。
 
 ### dhcp
 
-A list of matchers on DHCP traffic. `hostname` must be lowercase, and `macaddress` (the first part of the MAC address, without colons) must be uppercase and contain a wildcard. Matching uses [Unix filename patterns](https://docs.python.org/3/library/fnmatch.html).
+一组针对 DHCP 流量的匹配器。`hostname` 必须小写，`macaddress`（MAC 地址的第一部分，不含冒号）必须大写并包含通配符。匹配使用 [Unix 文件名模式](https://docs.python.org/3/library/fnmatch.html)。
 
 ```json
 {
@@ -336,13 +336,13 @@ A list of matchers on DHCP traffic. `hostname` must be lowercase, and `macaddres
 }
 ```
 
-A matcher with `"registered_devices": true` matches devices that your integration already registered in the [device registry](/core/integrations/device-registry/) with a MAC address connection. Use it to learn about new IP addresses of known devices when a hostname or MAC prefix match would be too broad.
+带有 `"registered_devices": true` 的匹配器会匹配你的集成已在[设备注册表](/core/integrations/device-registry/)中通过 MAC 地址连接注册的设备。当主机名或 MAC 前缀匹配过于宽泛时，用它来了解已知设备的新 IP 地址。
 
-Prefer `zeroconf` or `ssdp` when your device supports them. They generally give a better experience than DHCP.
+当你的设备支持 `zeroconf` 或 `ssdp` 时，优先使用它们。它们通常能提供比 DHCP 更好的体验。
 
 ### usb
 
-A list of matchers on USB devices: `vid` and `pid` (uppercase), and `serial_number`, `manufacturer`, and `description` (lowercase, wildcards allowed). The [Debian wiki](https://wiki.debian.org/HowToIdentifyADevice/USB) explains how to find these values. `known_devices` is a list of product names the matcher covers. It is not used for matching.
+一组针对 USB 设备的匹配器：`vid` 和 `pid`（大写），以及 `serial_number`、`manufacturer` 和 `description`（小写，允许通配符）。[Debian wiki](https://wiki.debian.org/HowToIdentifyADevice/USB) 说明了如何找到这些值。`known_devices` 是匹配器覆盖的产品名称列表。它不用于匹配。
 
 ```json
 {
@@ -353,16 +353,16 @@ A list of matchers on USB devices: `vid` and `pid` (uppercase), and `serial_numb
 ```
 
 > [!WARNING]
-> Some VID and PID combinations are used by many unrelated devices. VID `10C4` with PID `EA60` is any Silicon Labs CP2102 USB-to-serial chip. Match on `description` or another value as well, or users get discovery messages for devices that are not yours.
+> 有些 VID 和 PID 组合被许多不相关的设备使用。VID `10C4` 搭配 PID `EA60` 是任意 Silicon Labs CP2102 USB 转串口芯片。请同时匹配 `description` 或其他值，否则用户会收到并不属于你的设备的发现消息。
 
-## Virtual integrations
+## 虚拟集成
 
-Some products work with an integration that is not named after them. August Bluetooth locks work with the Yale Access Bluetooth integration, and some products only use a standard like Z-Wave. A virtual integration helps users find the right integration: it is only a manifest, without any code, and only integrations in core can provide one.
+有些产品与并非以其命名的集成配合工作。August Bluetooth 锁与 Yale Access Bluetooth 集成配合工作，而有些产品只使用诸如 Z-Wave 之类的标准。虚拟集成帮助用户找到正确的集成：它只是一个清单，没有任何代码，并且只有核心中的集成才能提供。
 
-A virtual integration has a `domain`, a `name`, `"integration_type": "virtual"`, and one of these two keys:
+虚拟集成有 `domain`、`name`、`"integration_type": "virtual"`，以及以下两个键之一：
 
-- `supported_by`: the domain of the integration that supports the product.
-- `iot_standards`: a list of standards the product uses: `homekit`, `zigbee`, or `zwave`.
+- `supported_by`：支持该产品的集成的 domain。
+- `iot_standards`：产品使用的标准列表：`homekit`、`zigbee` 或 `zwave`。
 
 ```json
 {
@@ -373,7 +373,7 @@ A virtual integration has a `domain`, a `name`, `"integration_type": "virtual"`,
 }
 ```
 
-Users find the product when they add an integration, and Home Assistant sends them to the right config flow. The product also gets a generated page on [home-assistant.io](https://www.home-assistant.io/). Add the logo of the product to the [brands repository](/core/integrations/brands/).
+用户在添加集成时能找到该产品，Home Assistant 会把他们引导到正确的配置流程。该产品还会在 [home-assistant.io](https://www.home-assistant.io/) 上获得一个生成的页面。请将产品的 logo 添加到[品牌仓库](/core/integrations/brands/)。
 
 > [!TIP]
-> If a brand makes products that use a standard like Zigbee, set the IoT standards on the [brand](/core/integrations/brands/#brand-files) instead. Only use a virtual integration if that would confuse users.
+> 如果某个品牌生产使用诸如 Zigbee 之类标准的产品，请改为在[品牌](/core/integrations/brands/#brand-files)上设置 IoT 标准。只有当虚拟集成不会让用户困惑时才使用它。

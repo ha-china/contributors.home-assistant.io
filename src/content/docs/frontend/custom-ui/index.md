@@ -46,10 +46,12 @@ sidebarLabel: 自定义卡片及更多
 
 ## 设计
 
-自定义卡片与内置卡片风格一致时效果最佳。使用[主题变量](/frontend/architecture/theming/)，例如 `--card-background-color` 和 `--primary-text-color`，使你的卡片遵循用户的主题和深色模式。设计板块的[仪表盘](/design/dashboards/)页面解释了内置卡片是如何设计的，以及为什么这样设计。
+A custom card looks best when it fits in with the built-in ones. Use the [theme variables](/frontend/architecture/theming/), like `--card-background-color` and `--primary-text-color`, so your card follows the theme and dark mode of the user. The [dashboard](/design/dashboards/) pages of the Design area explain how the built-in cards are designed, and why. Make it work with a keyboard and a screen reader too: see [make it accessible](/frontend/custom-ui/card/#make-it-accessible).
 
 ## 分享你的作品
 
-要发布你所构建的内容，以便他人可以从 Marketplace 安装，请参阅[仪表盘卡片和插件](/marketplace/guides/dashboard/)。要让他人先在网页上试用你的卡片，请参阅[实时演示](/frontend/custom-ui/demo/)。
+Cards, card features, badges, strategies, and view layouts are all published in the Marketplace as a dashboard plugin, and one file can hold several of them. See [dashboard cards and plugins](/marketplace/guides/dashboard/). To let people try your card on a web page first, see [live demos](/frontend/custom-ui/demo/).
+
+Panels are different: the Marketplace has no type for them. See [share a panel](/frontend/custom-ui/panel/#share-a-panel).
 
 你认为你的卡片应该进入前端本身吗？项目建议你先在 [Marketplace](/marketplace/) 上发布新卡片。你可以积累经验，并且能够更快地迭代。一旦它成熟并拥有用户群，请联系维护者，例如在 [Discord](https://www.home-assistant.io/join-chat/) 上的 **#frontend** 频道，探讨它是否应该作为内置功能发布。

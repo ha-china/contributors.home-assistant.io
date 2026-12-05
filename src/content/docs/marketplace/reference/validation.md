@@ -50,15 +50,16 @@ jobs:
 
 | 检查 | 检查内容 |
 | --- | --- |
-| `archived` | 仓库未被归档。 |
-| `brands` | 集成（integration）拥有品牌图片：一个包含 `icon.png` 的 `brand` 文件夹，或 [brands 仓库](https://github.com/home-assistant/brands) 中的图片。 |
-| `description` | 仓库有描述。 |
-| `hacsjson` | `hacs.json` 存在。 |
-| `images` | README 中有图片。 |
-| `information` | 仓库有信息文件，例如 README。 |
-| `integration_categories` | 集成清单（manifest）中的 `categories` 有效：为已知的[集成类别](/core/integrations/categories/)，一到三个，且无重复。没有 `categories` 的清单只会收到警告。 |
-| `issues` | Issue 功能已开启。 |
-| `topics` | 仓库有主题（topics）。 |
+| `archived` | The repository is not archived. |
+| `brands` | An integration has brand images: a `brand` folder with an `icon.png`, or images in the [brands repository](https://github.com/home-assistant/brands). |
+| `description` | The repository has a description. |
+| `hacsjson` | `hacs.json` exists. |
+| `images` | The README has images. |
+| `information` | The repository has an information file, like a README. |
+| `integration_categories` | The `categories` in the manifest of an integration are valid: known [integration categories](/core/integrations/categories/), one to three, without duplicates. A manifest without `categories` only gets a warning. |
+| `integration_connectivity` | The `connectivity` in the manifest of an integration is valid: known [connectivity values](/core/integrations/connectivity/), at least one, without duplicates. A manifest without `connectivity` passes. |
+| `issues` | Issues are turned on. |
+| `topics` | The repository has topics. |
 
 [目录审查](/marketplace/guides/catalog/#what-the-review-checks)会运行比这些更多的检查。
 

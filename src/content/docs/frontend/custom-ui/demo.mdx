@@ -4,7 +4,7 @@ description: 在任意网页上嵌入可操作的仪表盘卡片，包括你自�
 sidebarLabel: 实时演示
 order: 9
 source: https://github.com/home-assistant/frontend/tree/dev/demo/src/embed
-lastVerified: 2026-11-05
+lastVerified: 2026-12-03
 ---
 
 import EmbedDemo from "../../../../components/docs/EmbedDemo.astro";
@@ -470,10 +470,10 @@ cards:
 
 某些卡片需要非实体的数据。要设置这些数据，请在 provider 的 script 标签中放置一个对象，而不是列表。该对象在 `entities` 中包含列表，并可以包含以下任何键：
 
-- `areas`：区域列表，每个区域包含 `area_id` 和 `name`。如果没有此键，实体的每个 `area_id` 和设备都会成为一个区域。
-- `devices`：设备列表，每个设备包含 `id` 和 `name`，并可选择包含 `manufacturer`、`model` 和 `area_id`。实体通过其 `device_id` 属于某个设备，因此卡片和策略可以找到该设备及其名称。
-- `calendars`：按实体 ID 列出的日历实体的事件。每个事件包含 `summary`、`start` 和 `end`。未列出的日历会获得今天附近的示例事件。列表为空的日历没有事件。
-- `energy`：能源设置，即 `energy/get_prefs` 响应中需要的键。如果没有此键，则未设置能源。
+- `areas`: a list of areas, each with an `area_id` and a `name`, and optionally an `icon` and a `picture`, the URL of an image. Without it, each `area_id` of the entities and devices becomes an area.
+- `devices`: a list of devices, each with an `id` and a `name`, and optionally a `manufacturer`, a `model`, and an `area_id`. An entity belongs to a device through its `device_id`, so cards and strategies find the device and its name.
+- `calendars`: the events of calendar entities, by entity ID. Each event has a `summary`, a `start`, and an `end`. Calendars that are not listed here get sample events around today. A calendar with an empty list has no events.
+- `energy`: the energy settings, the keys you need from the `energy/get_prefs` response. Without it, energy is not set up.
 
 ```yaml
 entities:
@@ -489,6 +489,7 @@ entities:
 areas:
   - area_id: kitchen
     name: Kitchen
+    icon: mdi:silverware-fork-knife
 devices:
   - id: kitchen_ceiling
     name: Kitchen ceiling light

@@ -15,11 +15,11 @@ description: 与所有运行 Home Assistant 的用户分享你的作品。发布
 
 | 内容 | 作用 | 分享方式 |
 | --- | --- | --- |
-| [自定义集成](/marketplace/guides/integrations/) | 为设备或服务添加支持，就像内置集成一样 | 市场 |
-| [仪表盘卡片或插件](/marketplace/guides/dashboard/) | 为仪表盘添加卡片、卡片功能、徽章或其他构建模块 | 市场 |
-| [主题](/marketplace/guides/themes/) | 更改界面的颜色和部分尺寸 | 市场 |
-| [模板宏](/marketplace/guides/templates/) | 可供他人导入到自己模板中的可复用 Jinja 宏 | 市场 |
-| [蓝图（blueprint）](/marketplace/guides/blueprints/) | 带有留空供他人填写的自动化、脚本或模板实体 | 通过导入链接，以及论坛上的 [Blueprint Exchange](https://community.home-assistant.io/c/blueprints-exchange/53) |
+| [Custom integration](/marketplace/guides/integrations/) | Adds support for a device or service, like a built-in integration | The Marketplace |
+| [Dashboard card or plugin](/marketplace/guides/dashboard/) | Adds a card, a card feature, a badge, a dashboard strategy, a view layout, or another building block to dashboards | The Marketplace |
+| [Theme](/marketplace/guides/themes/) | Changes the colors and some sizes of the interface | The Marketplace |
+| [Template macros](/marketplace/guides/templates/) | Reusable Jinja macros that others import into their templates | The Marketplace |
+| [Blueprint](/marketplace/guides/blueprints/) | An automation, script, or template entity with blanks for others to fill in | An import link, and the [Blueprint Exchange](https://community.home-assistant.io/c/blueprints-exchange/53) on the forum |
 
 蓝图不在市场中。用户通过链接导入它们，Home Assistant 会记住该链接以获取更新。它们出现在这里是因为分享的精神是相同的：你发布，他人安装，你保持它正常运作。
 

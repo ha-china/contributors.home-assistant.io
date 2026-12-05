@@ -14,14 +14,14 @@ order: 2
 
 此示例为一个名为 `example` 的域添加状态卡片。
 
-1. 在 `src/common/const.ts` 中，将 `"example"` 添加到 `DOMAINS_WITH_CARD`。
-2. 创建 `src/state-summary/state-card-example.ts`，其中包含一个名为 `state-card-example` 的元素。它会接收 `hass`、`stateObj` 和 `inDialog`，当卡片显示在更多信息对话框中时，`inDialog` 为 `true`。
-3. 在 `src/state-summary/state-card-content.ts` 中导入它：
+1. Add `"example"` to `DOMAINS_WITH_CARD` in `src/common/const.ts`.
+2. Create `src/state-summary/state-card-example.ts`, with an element called `state-card-example`. It gets `stateObj` and `inDialog`, which is `true` when the card is shown in the more-info dialog. Anything else it needs, like `localize`, the entity formatters, or `callService`, it reads from [contexts](/frontend/architecture/hass-and-contexts/).
+3. Import it in `src/state-summary/state-card-content.ts`:
 
    ```ts
    import "./state-card-example";
    ```
 
-`state-card-content` 会根据域来选择元素：列表中的域使用 `state-card-<domain>`，其他可切换的实体使用 `state-card-toggle`，其余的则使用 `state-card-display`。不可用的实体使用 `state-card-display`。带有 `custom_ui_state_card` 属性的实体会跳过所有这些逻辑：该属性指定了要使用的元素。
+`state-card-content` picks the element by domain: `state-card-<domain>` for the domains in the list, `state-card-toggle` for other entities that can be toggled, and `state-card-display` for the rest. An unavailable entity uses `state-card-display`. An entity with a `custom_ui_state_card` attribute skips all of this: the attribute names the element to use, and it gets the same `stateObj` and `inDialog`.
 
 请参考现有的状态卡片，例如 `state-card-number.ts` 或 `state-card-select.ts`，了解其结构以及它们所共用的 `state-info` 元素。

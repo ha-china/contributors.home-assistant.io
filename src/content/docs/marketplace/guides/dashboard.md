@@ -1,7 +1,7 @@
 ---
-title: 发布仪表盘卡片或插件
-description: 打包自定义卡片、卡片功能、徽章或其他 JavaScript 模块，让 Marketplace 能够安装它并在每个仪表盘上加载。
-sidebarLabel: 仪表盘卡片和插件
+title: Publish a dashboard card or plugin
+description: Package a custom card, card feature, badge, dashboard strategy, view layout, or other JavaScript module so the Marketplace can install it and load it on every dashboard.
+sidebarLabel: Dashboard cards and plugins
 order: 2
 ---
 
@@ -21,7 +21,17 @@ order: 2
 
 卸载时，Marketplace 会移除这些文件和资源。
 
-## 以仓库名称命名你的文件
+## One file, several building blocks
+
+One module can register more than one thing, like a card together with its own card features, a badge, a strategy, or a view layout. Define each element with `customElements.define()`. For types with a picker entry, also push that entry to its list, like `window.customCards`, `window.customCardFeatures`, `window.customBadges`, or `window.customStrategies`. View layouts do not have a registration list.
+
+The Marketplace installs your file and adds it as one resource, whatever it registers, so everything in it loads on every dashboard. There is no key in `hacs.json` for what the file contains: the type stays `plugin`.
+
+When your build splits that code over several files, like an editor or translations that load only when they're needed, [ship it as a ZIP file](#ship-it-as-a-zip-file). The JavaScript file in it is still the one resource.
+
+Panels are the exception: the Marketplace can't install one as a dashboard plugin. See [share a panel](/frontend/custom-ui/panel/#share-a-panel).
+
+## Name your file after your repository
 
 Marketplace 会查找一个文件，并通过文件名找到它。如果 `hacs.json` 中没有 `filename`，它会尝试以下名称，其中 `<name>` 是你的仓库名称：
 

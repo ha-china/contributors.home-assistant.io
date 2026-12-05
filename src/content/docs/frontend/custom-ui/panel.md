@@ -91,4 +91,13 @@ Home Assistant 会在你的元素上设置以下属性：
 
 ## 编写标准类
 
-前端会在其现代构建和旧版构建中加载自定义面板。请使用标准 JavaScript 类来定义你的元素。不支持转译为 ES5 函数的元素。
+The frontend loads custom panels in both its modern and legacy builds. Define your element with a standard JavaScript class. Elements transpiled to ES5 functions are not supported.
+
+## Share a panel
+
+The [Marketplace](/marketplace/) can't install a panel on its own. It knows four types: integrations, dashboard plugins, themes, and templates. A dashboard plugin is loaded as a [dashboard resource](/frontend/custom-ui/resources/), and nothing registers it as a panel.
+
+You can share a panel in two ways:
+
+- **As a file.** People download your JavaScript file to their `www` folder, add the `panel_custom` YAML from the [example](#an-example), and restart Home Assistant. They update it by hand.
+- **Inside a [custom integration](/marketplace/guides/integrations/).** The integration serves the JavaScript file from its own folder with `hass.http.async_register_static_paths()`, and registers the panel with `async_register_panel()`. Remove it again with `async_remove_panel()` from the `frontend` integration when the integration unloads. The Marketplace installs and updates the whole thing as an integration. The built-in [Dynalite integration](https://github.com/home-assistant/core/blob/dev/homeassistant/components/dynalite/panel.py) registers its panel this way.

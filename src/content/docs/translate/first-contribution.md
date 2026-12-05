@@ -9,12 +9,13 @@ sidebarLabel: 你的第一次贡献
 
 ## 1. 选择一个项目
 
-Home Assistant 的界面文本分布在四个 Lokalise 项目中。点击下面的链接即可打开项目并加入：
+Home Assistant's interface text is split over five Lokalise projects. Each link below opens the project and lets you join it:
 
-- [Frontend](https://app.lokalise.com/public/3420425759f6d6d241f598.13594006/)：Home Assistant 界面本身。如果不确定从哪里开始，就从这里开始。
-- [Backend](https://app.lokalise.com/public/130246255a974bd3b5e8a1.51616605/)：来自集成的文本，例如设置步骤、实体（entity）名称和错误消息。
-- [iOS](https://app.lokalise.com/public/834452985a05254348aee2.46389241/)：适用于 iPhone、iPad、Mac 和 Apple Watch 的伴侣应用。
-- [Android](https://app.lokalise.com/public/145814835dd655bc5ab0d0.36753359/)：适用于 Android 手机、平板和 Wear OS 的伴侣应用。
+- [Frontend](https://app.lokalise.com/public/3420425759f6d6d241f598.13594006/): the Home Assistant interface itself. Start here if you are not sure.
+- [Backend](https://app.lokalise.com/public/130246255a974bd3b5e8a1.51616605/): text that comes from integrations, like setup steps, entity names, and error messages.
+- [iOS](https://app.lokalise.com/public/834452985a05254348aee2.46389241/): the companion app for iPhone, iPad, Mac, and Apple Watch.
+- [Android](https://app.lokalise.com/public/145814835dd655bc5ab0d0.36753359/): the companion app for Android phones, tablets, and Wear OS.
+- [Installer](https://app.lokalise.com/public/728517586af2f8cbe880d7.28566566/): the desktop app that installs Home Assistant on a Raspberry Pi, a mini PC, or as a virtual machine.
 
 ## 2. 创建账户并加入
 
@@ -37,8 +38,9 @@ Lokalise 会要求你创建一个免费账户。之后，加入项目并选择�
 
 Home Assistant 在构建时会从 Lokalise 拉取翻译。没有单独的审批步骤，也没有拉取请求（pull request）：你在 Lokalise 中保存的内容就是构建时会获取的内容。何时能看到取决于项目：
 
-- **Backend**：Home Assistant Core 的每次构建都会下载这些翻译，因此你的字符串会出现在下一个每夜构建（nightly build）、下一个测试版（beta）和下一个正式版本中。
-- **Frontend**：前端是独立构建和发布的，并在那一刻下载翻译。每都会生成一个前端每夜构建，Home Assistant 的每夜构建会使用它。Home Assistant 的测试版或正式版会附带特定的前端版本，因此你的字符串会在你保存之后构建的第一个前端版本中发布。
+- **Backend**: every build of Home Assistant Core downloads these, so your strings are in the next nightly build, the next beta, and the next release.
+- **Frontend**: the frontend is built and released on its own, and downloads translations at that moment. A nightly frontend build is made every day, and the nightly builds of Home Assistant use it. A beta or release of Home Assistant ships a specific frontend release, so your strings reach it with the first frontend release that is built after you saved them.
+- **Installer**: the installer downloads translations when a release of it is built, so your strings are in the first installer release made after you saved them.
 
 [翻译的工作原理](/translate/how-it-works/#how-translations-get-back)中有详细说明。
 

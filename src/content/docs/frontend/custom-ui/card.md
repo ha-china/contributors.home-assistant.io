@@ -2,6 +2,8 @@
 title: 自定义卡片
 description: 构建你自己的仪表盘卡片。包括元素、其配置、在分区视图和瀑布流视图中的尺寸，以及前端提供的辅助工具。
 order: 2
+source: https://github.com/home-assistant/frontend/blob/dev/src/panels/lovelace/custom-card-helpers.ts
+lastVerified: 2026-12-03
 ---
 
 自定义卡片（custom card）是一个自定义元素，Home Assistant 会像内置卡片一样把它放在仪表盘上。它接收自己的配置和 Home Assistant 的状态，并渲染你想要的任何内容。
@@ -154,7 +156,77 @@ const card = helpers.createCardElement({
 card.hass = this._hass;
 ```
 
-`loadCardHelpers()` 在仪表盘面板加载后可用。它返回 `createCardElement`、`createBadgeElement`、`createRowElement`、`createHeaderFooterElement` 和 `createHuiElement`，对话框 `showAlertDialog`、`showConfirmationDialog`、`showPromptDialog` 和 `showEnterCodeDialog`，以及 `importMoreInfoControl`。以这种方式创建的卡片需要设置 `hass`，就像你自己的卡片一样。
+`loadCardHelpers()` is available once the dashboard panel is loaded. It returns:
+
+- `createCardElement`, `createBadgeElement`, `createRowElement`, `createHeaderFooterElement`, and `createHuiElement`, to create built-in elements. An element created this way needs `hass` set, just like yours.
+- `showAlertDialog`, `showConfirmationDialog`, `showPromptDialog`, and `showEnterCodeDialog`, to open the standard dialogs.
+- `importMoreInfoControl`, to load the controls of the more-info dialog.
+- `computeCssColor` and `computeCssVariableName`, to turn a theme color name into CSS, the way the built-in cards do. `computeCssColor("red")` returns `var(--red-color)`, and `computeCssVariableName("red")` returns `--red-color`. A value that isn't a theme color name, like `#ff0000`, comes back unchanged.
+- `subscribeVisibility`, to follow [visibility conditions](#follow-visibility-conditions).
+
+Newer helpers are missing in older versions of Home Assistant. The color helpers are there from Home Assistant 2026.12, and `subscribeVisibility` is newer still. Check that a helper exists before you use it, and keep working without it.
+
+### Follow visibility conditions
+
+A card that shows or hides its own parts, like the rows of a list, can use the same conditions as the **Visibility** tab of the card editor. `subscribeVisibility(hass, conditions, onChange, context)` evaluates them and calls `onChange` with `"visible"`, `"hidden"`, or `"unknown"`, every time the result changes. It reports `"unknown"` until Home Assistant has answered.
+
+It returns an object with two functions. Call `update(hass)` with every new `hass`, so the conditions the browser checks itself are checked again. Call `unsubscribe()` when the card is removed.
+
+Subscribe only once the card is on the page and has its first `hass`, which often arrives after `connectedCallback()`. The helpers load asynchronously, so check again after they have loaded, in case the card was removed in the meantime:
+
+```js
+connectedCallback() {
+  this._subscribeVisibility();
+}
+
+set hass(hass) {
+  this._hass = hass;
+  if (this._visibility) {
+    this._visibility.update(hass);
+  } else {
+    this._subscribeVisibility();
+  }
+  this._render();
+}
+
+disconnectedCallback() {
+  this._visibility?.unsubscribe();
+  this._visibility = undefined;
+}
+
+async _subscribeVisibility() {
+  if (this._visibility || !this._hass || !this.isConnected) {
+    return;
+  }
+  const helpers = await window.loadCardHelpers();
+  if (this._visibility || !this.isConnected || !helpers.subscribeVisibility) {
+    return;
+  }
+  this._visibility = helpers.subscribeVisibility(
+    this._hass,
+    [{ condition: "state", entity: "sun.sun", state: "above_horizon" }],
+    (result) => {
+      this._sunUp = result === "visible";
+      this._render();
+    }
+  );
+}
+```
+
+The optional `context` can hold an `entity_id`, for `state` and `numeric_state` conditions that leave out their entity.
+
+## Make it accessible
+
+People use dashboards with a screen reader, with only a keyboard, or on a phone with large text. [Accessibility](/design/foundations/accessibility/), in the Design area, has the requirements and frontend patterns to follow. For a custom card, most of it comes down to this:
+
+- Use native elements for controls, like `<button>` and `<input>`. They work with a keyboard and tell screen readers what they are. A `<div>` with a `click` listener does neither.
+- Give every control an accessible name. A button with visible text has one. A button with only an icon needs an `aria-label`.
+- Keep a visible focus ring. When you change the look of a control, give it a `:focus-visible` style in place of the one you remove.
+- Check every color pair for contrast in both light and dark themes. Prefer the theme variables so your card adapts to each theme.
+
+The same goes for [card features](/frontend/custom-ui/card-feature/), badges, and the editor of your card.
+
+The built-in cards in the frontend do all of this, so they are the best example to follow. Look at a card close to yours in [`src/panels/lovelace/cards/`](https://github.com/home-assistant/frontend/tree/dev/src/panels/lovelace/cards), and its features in [`src/panels/lovelace/card-features/`](https://github.com/home-assistant/frontend/tree/dev/src/panels/lovelace/card-features), to see how they name their controls and handle focus.
 
 ## 后续步骤
 

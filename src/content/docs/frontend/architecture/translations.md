@@ -60,7 +60,22 @@ localize(`component.${domain}.title`);
 
 后端键以 `component.<domain>.` 开头，后面是该集成的 `strings.json` 中的路径。
 
-前端文本的很大一部分，比如设置或仪表盘（dashboard）编辑器，被拆分成随其面板一起加载的片段。`hass.loadFragmentTranslation()` 会加载其中一个片段，例如当一个面板的对话框在另一个面板中打开时。
+The names of [integration categories](/core/integrations/categories/) and [integration connectivity](/core/integrations/connectivity/) come from the `homeassistant` integration. Each has its own category:
+
+| Category | Key |
+| --- | --- |
+| `integration_category` | `component.homeassistant.integration_category.<category>.name` and `.description`, and `component.homeassistant.integration_category.<category>.subcategory.<subcategory>.name` for a subcategory |
+| `integration_connectivity` | `component.homeassistant.integration_connectivity.<slug>.name` and `.description` |
+
+```ts
+const localize = await hass.loadBackendTranslation(
+  "integration_connectivity",
+  "homeassistant"
+);
+localize("component.homeassistant.integration_connectivity.zigbee.name");
+```
+
+Large parts of the frontend text, like the settings or the dashboard editor, are split into fragments that load with their panel. `hass.loadFragmentTranslation()` loads one, for example when a dialog of one panel opens inside another.
 
 ## 在翻译环境下运行
 

@@ -48,7 +48,9 @@ import Demo from "../../../../components/docs/Demo.astro";
 
 默认情况下，一道柔和的波光会扫过页面上的 `effect="sheen"` 骨架屏。它是一道斜向的波光，从文本起始侧内容的顶角扫向相对的底角，每个骨架屏显示其中的一段。它从一个骨架屏流向下一个，到达末尾后重新开始，中途出现的骨架屏会加入其中，而不是重新开始。
 
-<Demo layout="stack" caption="数据表格的一行在加载时：ha-skeleton-icon 和 ha-skeleton-text。">
+When the content can draw itself before its data arrives, wrap it in `ha-skeleton-overlay` instead of building a skeleton by hand. It reads the skeleton from the content itself: each line of text, icon, image, drawing, and card feature gets its own piece, so the skeleton matches what will appear. Mark anything else that should be a piece, such as another control, with `data-skeleton`.
+
+<Demo layout="stack" caption="A row of a data table while it loads: ha-skeleton-icon and ha-skeleton-text.">
   <div style="display: flex; align-items: center; gap: 16px">
     <ha-skeleton-icon></ha-skeleton-icon>
     <ha-skeleton-text></ha-skeleton-text>
@@ -63,9 +65,9 @@ import Demo from "../../../../components/docs/Demo.astro";
 
 加载指示器是淡入而不是突然弹出，但并非都以相同的速度出现：
 
-- **骨架屏**会立即淡入，大约 300 毫秒。它代表内容，因此等待会在布局应出现的位置留下空白。
-- **加载指示器或进度条**通常会等待半秒后才淡入。一些较慢的区域，例如备份和更新，会等待整整一秒。当加载在该时间内完成时，人们永远不会看到加载指示器闪烁出现又消失。
-- **内容本身**在到达时立即出现，没有淡入效果。
+- **A skeleton** fades in straight away, over about 300 milliseconds. It stands in for the content, so waiting would leave a gap where the layout should be.
+- **A spinner or progress bar** usually waits half a second before it fades in. Some slower areas, such as backups and updates, wait a full second. When the load finishes within that time, people never see a spinner flash on and off.
+- **The content itself** appears as soon as it arrives, without a fade of its own. Under `ha-skeleton-overlay`, each part fades in as its skeleton piece gives way, over `--ha-animation-duration-fast`: 150 milliseconds by default, and at once with reduced motion.
 
 ### 加载结束的位置
 
@@ -75,9 +77,9 @@ import Demo from "../../../../components/docs/Demo.astro";
 
 ## 无障碍
 
-- 加载指示器具有进度条的角色，并带有翻译后的“加载”标签。给一组骨架屏赋予相同的角色和标签，而不是显示可见的“加载”文字。
-- 骨架屏和加载指示器在无动画的情况下也能保持其含义。当人们要求减少动态效果时，波光会停止。参见[动态效果（Motion）](/design/foundations/motion/)。
-- 当加载以错误结束时，应以人们可阅读的文字形式显示，而不仅仅是一个红色按钮。
+- The spinner has the role of a progress bar, with a translated "Loading" label. Give a group of skeletons the same role and label, rather than visible "Loading" text.
+- Skeletons and spinners keep their meaning without motion. When people ask for reduced motion, the wave stops and content appears without fading. See [Motion](/design/foundations/motion/).
+- When loading ends in an error, show it as text people can read, not only as a red button.
 
 ## 组件
 
@@ -111,3 +113,18 @@ html`
   <ha-fade-in .delay=${500}><ha-spinner></ha-spinner></ha-fade-in>
 `;
 ```
+
+Wrap content that draws before its data arrives in `ha-skeleton-overlay`, also in `src/components/skeleton/`. It gives the skeleton the progress bar role and the translated label itself:
+
+```ts
+html`
+  <ha-skeleton-overlay .loading=${this._loading}>
+    <my-content></my-content>
+  </ha-skeleton-overlay>
+`;
+```
+
+- Turn it on with `loading`, or fire a `skeleton-loading` event from inside the content with `fireEvent(this, "skeleton-loading", { loading: true })`, then `{ loading: false }` when it's done. The nearest overlay picks it up. Use `fireEvent`, as the event has to bubble and cross shadow roots to get there.
+- Mark an element with `data-skeleton="none"` to leave it out and showing, `keep` to leave it showing but read what's inside it, or `text`, `round`, or `block` to draw it as one piece of that shape.
+- Put your own skeleton in the `skeleton` slot to use it instead of the one read from the content.
+- Call `refresh()` when the content changes without changing size, so the skeleton is read again.

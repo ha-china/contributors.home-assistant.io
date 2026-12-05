@@ -115,7 +115,14 @@ features:
 
 功能可以拥有可视化编辑器，就像卡片一样：静态方法 `getConfigElement()` 和 `getConfigForm()` 的用法与[自定义卡片](/frontend/custom-ui/card-editor/)相同。`getStubConfig(hass, context)` 返回新功能的初始配置，包括其 `type`。
 
-## 融入界面
+### Older names
+
+Older community features use names that are deprecated. They still work, but use the current ones in new code:
+
+- `window.customTileFeatures` is the old name of `window.customCardFeatures`. The feature picker reads both lists.
+- `supported(stateObj)` is the old form of `isSupported(hass, context)`. It only gets the state object of the entity, so the picker doesn't offer the feature for a card without an entity. When an entry has both, `isSupported` is used.
+
+## Fit in
 
 功能所处的空间很紧凑。请使用与内置功能相同的变量，这样你的功能才能与它们对齐：
 

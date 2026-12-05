@@ -38,4 +38,8 @@ Marketplace 会将 ZIP 文件解压到您的卡片文件夹中（包括文件夹
 
 两者安装后都作为 `awesome-card.js`，因此无论哪种方式，仪表盘资源都是相同的。单文件构建也是当 Marketplace 无法使用您的 ZIP 文件（例如文件损坏）时的备用方案。
 
-何时放弃单文件构建由您决定。这取决于您希望支持的最早的 Home Assistant 版本，以及维护额外构建所需的成本。作为起点，我们建议保留大约六个月。一旦您放弃它，请在 `hacs.json` 中设置 `"homeassistant": "2026.12.0"`，这样较早版本就不会被提供无法安装的发布。请参阅[要求 Home Assistant 版本](/marketplace/guides/releases/#require-a-home-assistant-version)。
+When to drop the single-file build is up to you. It depends on the oldest Home Assistant version you want to support, and how much the extra build costs you to maintain. As a starting point, we suggest keeping it for around six months. Once you drop it, set `"homeassistant": "2026.12.0"` in `hacs.json`, so earlier versions aren't offered a release they can't install. See [require a Home Assistant version](/marketplace/guides/releases/#require-a-home-assistant-version).
+
+## See an example
+
+[cheese-card-svelte](https://github.com/wendevlin/cheese-card-svelte) is a small repository with two cards that ships as a ZIP file. Its build splits the cards, their editors, and their translations into chunks, so a dashboard only loads the code of the cards it shows, and only the translations it needs. For every published release, a GitHub Actions workflow builds the ZIP file, tests it in a browser the way the Marketplace installs it, and attaches it to the release. It skips the single-file build, so its `hacs.json` sets `"homeassistant": "2026.12.0"`.

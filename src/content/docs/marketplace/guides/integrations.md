@@ -48,7 +48,19 @@ Marketplace 会安装它在 `custom_components/` 下找到的第一个文件夹�
 
 选择方式与 core 中的集成相同。[集成类别](/core/integrations/categories/)列出了所有类别以及如何选择。HACS action 会检查它们：缺少该键是警告，未知类别会导致检查失败。
 
-## 选择属于你的 domain
+## Connectivity
+
+Add `connectivity` to your manifest: how Home Assistant reaches the devices or service of your integration, like `zigbee`, `bluetooth`, or `cloud`. It's optional, but the catalog includes it in the data it publishes, and people can filter on it in the Marketplace.
+
+```json title="manifest.json"
+{
+  "connectivity": ["bluetooth", "cloud"]
+}
+```
+
+[Integration connectivity](/core/integrations/connectivity/) has every value, and how to choose. The catalog leaves out values it doesn't know, so a typo means your integration doesn't show up under that filter. Hassfest warns about them, and the HACS action fails on them. A missing key is fine.
+
+## Pick a domain that is yours
 
 `domain` 是文件夹名称，也是 Home Assistant 识别你的集成的标识。选择一个 core 中没有集成使用的名称。
 

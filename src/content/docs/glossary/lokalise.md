@@ -1,6 +1,6 @@
 ---
 title: "Lokalise"
-description: "社区翻译 Home Assistant 的平台：包括前端、集成（integration）和配套应用。"
+description: "The platform where the community translates Home Assistant: the frontend, the integrations, the companion apps, and the installer."
 sidebarGroup: "Contributing"
 term:
   related:

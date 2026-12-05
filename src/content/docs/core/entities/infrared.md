@@ -41,9 +41,9 @@ flowchart TB
 
 | 名称 | 值 | 描述 |
 | --- | --- | --- |
-| `device_class` | `InfraredDeviceClass.EMITTER` 或 `InfraredDeviceClass.RECEIVER` | 由基类设置。没有名称的实体将根据其设备类别命名。 |
-| `should_poll` | `False` | 红外实体从不轮询。 |
-| `state` | 最终值 | 最后一次发送命令或接收信号的时间。请参见[状态](#states)。 |
+| `device_class` | `InfraredDeviceClass.EMITTER` or `InfraredDeviceClass.RECEIVER` | Set by the base class. An entity without a name is named after its device class. |
+| `should_poll` | `False` | Infrared entities never poll. |
+| `state` | Final | The time of the last command sent, or of the last signal a subscriber recognized. See [States](#states). |
 
 两个基类都继承自 `RestoreEntity`，因此最后一次的时间戳能够在重启后保留。
 
@@ -65,7 +65,7 @@ class MyInfraredEmitter(InfraredEmitterEntity):
 
 ## 接收器
 
-接收器没有需要实现的方法。当你的硬件接收到信号时，请使用 `_handle_received_signal` 将其交给基类。基类会更新状态并调用每个订阅者。
+There is no method to implement on a receiver. When your hardware picks up a signal, hand it to the base class with `_handle_received_signal`. The base class calls every subscriber, and only updates the state if at least one of them recognized the signal.
 
 ```python
 class MyInfraredReceiver(InfraredReceiverEntity):
@@ -83,15 +83,15 @@ class MyInfraredReceiver(InfraredReceiverEntity):
 
 | 辅助函数 | 描述 |
 | --- | --- |
-| `async_get_emitters(hass)` | 所有发射器实体的实体 ID。可用它在配置流程中提供选择。 |
-| `async_get_receivers(hass)` | 所有接收器实体的实体 ID。 |
-| `async_send_command(hass, entity_id_or_uuid, command, context=None)` | 通过发射器发送命令。当红外域未加载或发射器不存在时抛出 `HomeAssistantError`。 |
-| `async_subscribe_receiver(hass, entity_id_or_uuid, signal_callback)` | 每收到一个信号，就以 `InfraredReceivedSignal` 调用 `signal_callback`。返回用于取消订阅的回调。当红外域未加载或接收器不存在时抛出 `HomeAssistantError`。 |
+| `async_get_emitters(hass)` | The entity IDs of all emitter entities. Use it to offer a choice in your config flow. |
+| `async_get_receivers(hass)` | The entity IDs of all receiver entities. |
+| `async_send_command(hass, entity_id_or_uuid, command, context=None)` | Sends a command through an emitter. Raises `HomeAssistantError` when the infrared domain is not loaded or the emitter does not exist. |
+| `async_subscribe_receiver(hass, entity_id_or_uuid, signal_callback)` | Calls `signal_callback` with an `InfraredReceivedSignal` for every signal. The callback returns `True` if it recognized the signal, and `False` otherwise. Returns a callback to unsubscribe. Raises `HomeAssistantError` when the infrared domain is not loaded or the receiver does not exist. |
 
 大多数消费者不需要直接使用这些辅助函数，因为有两个基类会替它们完成工作：
 
-- `InfraredEmitterConsumerEntity`：设置 `_infrared_emitter_entity_id`，然后调用 `await self._send_command(command)`。只有在发射器可用时该实体才可用，并且操作的上下文会被传递下去。
-- `InfraredReceiverConsumerEntity`：设置 `_infrared_receiver_entity_id` 并实现 `_handle_signal(signal)` 回调。基类会在接收器可用期间进行订阅，并在接收器消失或实体被移除时取消订阅。
+- `InfraredEmitterConsumerEntity`: set `_infrared_emitter_entity_id`, then call `await self._send_command(command)`. The entity is only available while the emitter is, and the context of the action is passed on.
+- `InfraredReceiverConsumerEntity`: set `_infrared_receiver_entity_id` and implement the `_handle_signal(signal)` callback. Return `True` if the signal is a frame meant for your device, even if it doesn't change the state of your entity, and `False` otherwise, like for a frame from another device or protocol. The base class subscribes while the receiver is available, and unsubscribes when it goes away or the entity is removed.
 
 将它们混入（mixin）到你平台的实体类之前，例如 `class MyButton(InfraredEmitterConsumerEntity, ButtonEntity)`。当你重写 `_async_infrared_availability_changed` 以响应可用性变化时，请先调用 `super()`。
 
@@ -102,13 +102,13 @@ class MyInfraredReceiver(InfraredReceiverEntity):
 
 | 角色 | 方法 | 描述 |
 | --- | --- | --- |
-| 发射器 | `async_send_command(command)` | 必需。将命令发送到硬件。没有同步版本。 |
-| 接收器 | 无 | 当信号到达时调用 `_handle_received_signal(signal)`。 |
-| 接收器消费者 | `_handle_signal(signal)` | 必需。处理接收到的信号的回调。 |
+| Emitter | `async_send_command(command)` | Required. Send the command to the hardware. There is no sync variant. |
+| Receiver | none | Call `_handle_received_signal(signal)` when a signal arrives. |
+| Receiver consumer | `_handle_signal(signal)` | Required. A callback that handles a received signal. Returns `True` if it recognized the signal, and `False` otherwise. |
 
 ## 状态
 
-发射器的状态是最后一次发送命令的时间。接收器的状态是最后一次接收信号的时间。两者都是带毫秒的 ISO 8601 时间戳，例如 `2026-10-10T08:15:00.123+00:00`，在第一次之前则为 `unknown`。状态是最终值：由基类进行管理。
+The state of an emitter is the time the last command was sent. The state of a receiver is the time of the last signal that a subscriber recognized. Signals that no subscriber recognizes don't change it. Both are ISO 8601 timestamps with milliseconds, like `2026-10-10T08:15:00.123+00:00`, or `unknown` before the first one. The state is final: the base classes manage it.
 
 ## 示例
 
@@ -137,4 +137,43 @@ class MyTvPowerButton(InfraredEmitterConsumerEntity, ButtonEntity):
     async def async_press(self) -> None:
         """Send the power on code."""
         await self._send_command(POWER_ON)
+```
+
+A consumer event entity that fires when a button on the TV remote is pressed, through a receiver the user picked in the config flow. Frames from other devices or protocols return `False`.
+
+```python
+from infrared_protocols.commands.nec import NECCommand
+
+from homeassistant.components.event import EventEntity
+from homeassistant.components.infrared import (
+    InfraredReceivedSignal,
+    InfraredReceiverConsumerEntity,
+)
+from homeassistant.core import callback
+
+MY_TV_ADDRESS = 0x04
+
+
+class MyTvRemoteEvent(InfraredReceiverConsumerEntity, EventEntity):
+    """Fire an event when a button on the TV remote is pressed."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "remote"
+    _attr_event_types = ["pressed"]
+
+    def __init__(self, entry_id: str, receiver_entity_id: str) -> None:
+        """Initialize the event entity."""
+        self._attr_unique_id = f"{entry_id}_remote"
+        self._infrared_receiver_entity_id = receiver_entity_id
+
+    @callback
+    def _handle_signal(self, signal: InfraredReceivedSignal) -> bool:
+        """Handle a received IR signal."""
+        command = NECCommand.from_raw_timings(signal.timings)
+        if command is None or command.address != MY_TV_ADDRESS:
+            return False
+
+        self._trigger_event("pressed", {"command": command.command})
+        self.async_write_ha_state()
+        return True
 ```

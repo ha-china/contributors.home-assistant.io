@@ -128,13 +128,14 @@ Android 仓库还在 `.claude/settings.json` 中有一个 Claude Code 钩子，�
 
 | 技能 | 用途 |
 | --- | --- |
-| [`home-assistant-docs-writing-style`](https://github.com/home-assistant/home-assistant.io/blob/current/.claude/skills/home-assistant-docs-writing-style/SKILL.md) | 任何文档、页面或面向用户的文字 |
-| [`home-assistant-markdown-liquid-style`](https://github.com/home-assistant/home-assistant.io/blob/current/.claude/skills/home-assistant-markdown-liquid-style/SKILL.md) | Markdown、Liquid、链接、图片、术语表条目、My links 和文本框 |
-| [`home-assistant-yaml-style`](https://github.com/home-assistant/home-assistant.io/blob/current/.claude/skills/home-assistant-yaml-style/SKILL.md) | YAML 示例、自动化、脚本和模板 |
-| [`document-integration-docs`](https://github.com/home-assistant/home-assistant.io/blob/current/.claude/skills/document-integration-docs/SKILL.md) | 以分页格式编写或更新集成的文档 |
-| [`create-blog-post`](https://github.com/home-assistant/home-assistant.io/blob/current/.claude/skills/create-blog-post/SKILL.md) | 把 Google Docs 草稿变成博客文章 |
-| [`create-astro-component`](https://github.com/home-assistant/home-assistant.io/blob/current/.claude/skills/create-astro-component/SKILL.md) | 把网站的一部分重建为 Astro 组件 |
-| [`update-agent-instructions`](https://github.com/home-assistant/home-assistant.io/blob/current/.claude/skills/update-agent-instructions/SKILL.md) | 更新仓库的智能体指令 |
+| [`home-assistant-docs-writing-style`](https://github.com/home-assistant/home-assistant.io/blob/current/.claude/skills/home-assistant-docs-writing-style/SKILL.md) | Any documentation, page, or user-facing prose |
+| [`home-assistant-markdown-liquid-style`](https://github.com/home-assistant/home-assistant.io/blob/current/.claude/skills/home-assistant-markdown-liquid-style/SKILL.md) | Markdown, Liquid, links, images, glossary terms, My links, and text boxes |
+| [`home-assistant-yaml-style`](https://github.com/home-assistant/home-assistant.io/blob/current/.claude/skills/home-assistant-yaml-style/SKILL.md) | YAML examples, automations, scripts, and templates |
+| [`document-integration-docs`](https://github.com/home-assistant/home-assistant.io/blob/current/.claude/skills/document-integration-docs/SKILL.md) | Writing or updating the documentation of an integration, in the split-page format |
+| [`document-dashboard-docs`](https://github.com/home-assistant/home-assistant.io/blob/next/.claude/skills/document-dashboard-docs/SKILL.md) | Documenting dashboard cards, badges, card features, heading entities, views, and dashboard options, with live demos of cards, features, and views where the embed supports them |
+| [`create-blog-post`](https://github.com/home-assistant/home-assistant.io/blob/current/.claude/skills/create-blog-post/SKILL.md) | Turning a Google Docs draft into a blog post |
+| [`create-astro-component`](https://github.com/home-assistant/home-assistant.io/blob/current/.claude/skills/create-astro-component/SKILL.md) | Rebuilding a piece of the website as an Astro component |
+| [`update-agent-instructions`](https://github.com/home-assistant/home-assistant.io/blob/current/.claude/skills/update-agent-instructions/SKILL.md) | Updating the agent instructions of the repository |
 
 ### 本贡献者网站
 
@@ -199,10 +200,11 @@ Android 仓库还在 `.claude/settings.json` 中有一个 Claude Code 钩子，�
 
 home-assistant.io 的指令告诉智能体在编辑之前加载匹配的技能，并加载所有适用的技能：
 
-- `home-assistant-docs-writing-style` 用于任何文字内容。
-- `home-assistant-markdown-liquid-style` 用于链接、图片、Liquid 和其他站点语法。
-- `home-assistant-yaml-style` 用于 YAML 示例。
-- `document-integration-docs` 用于集成页面。它接受域名参数，比如 Claude Code 中的 `/document-integration-docs <domain>`，并且当你把 core 和前端克隆在文档旁边时，它会读取 core 中该集成的触发、条件和动作。
+- `home-assistant-docs-writing-style` for any prose.
+- `home-assistant-markdown-liquid-style` for links, images, Liquid, and other site syntax.
+- `home-assistant-yaml-style` for YAML examples.
+- `document-integration-docs` for an integration page. It takes the domain, like `/document-integration-docs <domain>` in Claude Code, and reads the triggers, conditions, and actions of the integration in core when you have core and the frontend cloned next to the documentation.
+- `document-dashboard-docs` for dashboard cards, badges, card features, heading entities, views, and dashboard options. It adds live demos of cards, features, and views where the embed supports them.
 
 这些指令中有两条规则对 AI 工作最为重要。除非你要求，智能体不得编造新的仪表盘、卡片、自动化或脚本示例。而且 `document-integration-docs` 不得信任 issue 文本或现有文档，除非 core 予以确认。用同样的标准要求你自己的审阅：把每个选项、默认值和步骤对照代码核实，并在 Deploy Preview 中查看你的页面。[编写文档](/writing/)包含其余内容。
 

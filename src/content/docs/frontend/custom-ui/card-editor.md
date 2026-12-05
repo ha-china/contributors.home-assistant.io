@@ -32,7 +32,13 @@ window.customCards.push({
 
 你的卡片会出现在选择器中一个专门展示社区卡片的区域。
 
-## 默认配置
+There is no key for an image or an icon. With `preview: true`, the picker shows your card itself. Without it, the picker shows the `description`.
+
+For the preview, the picker creates your card with the configuration from [`getStubConfig()`](#a-default-configuration), and sets `hass` on it. That happens in the home of whoever opens the picker, so only set `preview` when `getStubConfig()` returns a configuration that works in any home. When `setConfig()` throws for it, the picker shows the description instead. People can't interact with the preview: selecting it picks the card.
+
+Screen readers announce your tile in the picker by its `name`, or by its `type` when it has no name. Give every entry a `name`.
+
+## A default configuration
 
 当有人选择了你的卡片时，Home Assistant 会向静态方法 `getStubConfig()` 请求一个起始配置。返回时不带 `type`：
 
@@ -184,4 +190,16 @@ customElements.define(
 );
 ```
 
-当卡片两者兼有时，会使用 `getConfigElement()`。
+When a card has both, `getConfigElement()` is used.
+
+## A card without options
+
+When someone picks a card in the picker, the card editor opens, even for a card with nothing to set. Without `getConfigForm()` or `getConfigElement()`, the editor only offers YAML, with a note that the visual editor is not available for this type of element. The **Visibility** tab, and the **Layout** tab in a sections view, are part of the visual editor, so they are gone too.
+
+Return an empty form instead. The **Config** tab is then empty, with no fields and no message, and people can still set the visibility and size of your card on the other tabs, without YAML:
+
+```js
+static getConfigForm() {
+  return { schema: [] };
+}
+```

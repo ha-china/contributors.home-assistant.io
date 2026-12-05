@@ -244,7 +244,15 @@ class MyDomainSectionStrategy extends HTMLElement {
 - `configRequired = true`：策略在没有设置的情况下无法工作。Home Assistant 会在创建仪表盘之前显示编辑器。
 - `noEditor = true`：策略没有需要编辑的设置。
 
-## 提示
+## Older names
+
+Strategies written for older versions of Home Assistant look different. They still load, but write new ones as on this page:
+
+- The tag name `ll-strategy-<name>`, without the kind. Home Assistant uses it when no element is registered under the tag name with the kind, like `ll-strategy-dashboard-<name>`.
+- `generateDashboard({ config, hass })` and `generateView({ view, config, hass })` instead of the static `generate()`. Home Assistant only calls them for a strategy without `generate()`. The strategy configuration is in `config.strategy` and `view.strategy`. Section strategies have no older form.
+- Options in an `options` key. A strategy configuration with only `type` and `options` reaches `generate()` with the options moved up, next to `type`.
+
+## Tips
 
 - 保持 `generate()` 的速度。它在每次加载时都会运行，仪表盘会等待它完成。
 - `hass` 中已经以简短形式包含了区域、设备和实体。对于它没有的数据，例如完整的实体注册表条目，请使用 `hass.callWS()`。在仪表盘策略中只调用一次，并通过配置将结果传递给你的视图策略。

@@ -32,9 +32,12 @@ Ingress 会在 Home Assistant UI 中展示你的应用的网页界面，如果�
 
 你的网页界面会在一个随安装而变化的路径下提供服务，例如 `/api/hassio_ingress/Xs3V.../`。大多数 ingress 问题都源于此。绝对链接（如 `/static/app.js` 或重定向到 `/login`）会指向 Home Assistant 而不是你的应用，从而导致失败。
 
-- 在所有地方都使用相对 URL：使用 `static/app.js`，而不是 `/static/app.js`。
-- Home Assistant 会在每个请求中添加 `X-Ingress-Path` 标头，其值为你的应用所在的路径。当你需要构建绝对 URL，或在支持基础路径的软件中设置基础路径时，可以使用它。
-- ingress URL 也可以通过 Supervisor API 获取，即 `GET /addons/self/info` 中的 `ingress_url` 和 `ingress_entry`。
+- Use relative URLs everywhere: `static/app.js`, not `/static/app.js`.
+- From Home Assistant 2026.12, Home Assistant adds the header `X-Forwarded-Prefix` to every request, with the path your app is served under. Use it when you need to build absolute URLs, or to set a base path in software that supports one. Many web frameworks and reverse proxies apply it for you once you turn that on, like Werkzeug with `ProxyFix(x_prefix=1)` or Spring Boot with `server.forward-headers-strategy=framework`.
+- The older header `X-Ingress-Path` has the same value. It is deprecated and will be removed in Home Assistant 2027.12. If your app also supports releases before 2026.12, read `X-Forwarded-Prefix` if it is available, and fall back to `X-Ingress-Path` if it is not. Never apply both, or your URLs get the path twice.
+- Releases before 2026.12 pass on any `X-Forwarded-Prefix` the client sends. Set `homeassistant: 2026.12.0` in `config.yaml` before you trust the header.
+- If your app runs a proxy like nginx in front of software that applies `X-Forwarded-Prefix` on its own, and the proxy already rewrites paths, remove the header in the proxy, for example with `proxy_set_header X-Forwarded-Prefix "";` in nginx. Otherwise, the software builds its URLs with a prefix your proxy does not expect.
+- The ingress URL is also available from the Supervisor API, as `ingress_url` and `ingress_entry` in `GET /addons/self/info`.
 
 如果你的应用的起始页不在 `/`，请将 `ingress_entry` 设置为它的路径。
 

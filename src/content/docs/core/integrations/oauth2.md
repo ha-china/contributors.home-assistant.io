@@ -16,14 +16,16 @@ python3 -m script.scaffold config_flow_oauth2
 
 ## 整体运作方式
 
-OAuth 2.0 需要客户端 ID（client ID）和客户端密钥（client secret）：即在该服务注册的应用程序的凭据。用户获取它们有两种方式：
+With the authorization code grant, Home Assistant needs the credentials of an application registered at the service: a client ID, and usually a client secret. There are two ways a user gets those:
 
-- **应用凭据（application credentials）**：用户在该服务上注册自己的应用程序，并在 Home Assistant 中输入其客户端 ID 和密钥。每个支持 OAuth 2.0 的集成都必须支持这种方式。
-- **Home Assistant Link 帐户链接**：Nabu Casa 已在该服务上注册了一个应用程序，因此拥有订阅的用户无需注册任何内容即可链接其帐户。这能提供最佳体验。要将您的集成添加到其中，请联系 [partner@openhomefoundation.org](mailto:partner@openhomefoundation.org)。
+- **Application credentials**: the user registers their own application at the service, and enters its client ID and secret in Home Assistant. Every integration that uses the authorization code grant must support this.
+- **Home Assistant Link account linking**: Nabu Casa registered an application with the service, so users with a subscription can link their account without registering anything. This gives the best experience. To add your integration to it, contact [partner@openhomefoundation.org](mailto:partner@openhomefoundation.org).
 
 两者最终都会成为一个实现（implementation），即 `AbstractOAuth2Implementation` 的子类。如果存在多个实现，配置流程会让用户选择其中一个，并使用它进行登录。
 
-您的库必须构建为让 Home Assistant 能够为其刷新令牌：它在每次请求之前请求一个有效的令牌，而不是自己处理刷新。有关如何构建，请参阅[API 库中的 OAuth 2](/core/integrations/api-library/#oauth-2)。
+Both use the authorization code grant. For a service that only offers the device authorization grant, see [the device authorization grant](#the-device-authorization-grant).
+
+Your library has to be built so that Home Assistant can refresh tokens for it: it asks for a valid token before each request, instead of handling the refresh itself. See [OAuth 2 in your API library](/core/integrations/api-library/#oauth-2) for how to build that.
 
 ## 应用凭据
 
@@ -139,6 +141,8 @@ from typing import Any
 
 from homeassistant.helpers import config_entry_oauth2_flow
 
+from .const import DOMAIN
+
 
 class OAuth2FlowHandler(
     config_entry_oauth2_flow.AbstractOAuth2FlowHandler, domain=DOMAIN
@@ -207,7 +211,84 @@ async def async_oauth_create_entry(
 
 请务必实现重新认证，这样用户无需删除集成即可重新链接其帐户。
 
-## 发起经过身份验证的请求
+## The device authorization grant
+
+Some services have no authorization code grant, and only offer the [device authorization grant](https://www.rfc-editor.org/rfc/rfc8628): Home Assistant shows the user a code and a verification URL, the user enters the code on the website of the service, and Home Assistant polls the service until the user has approved. The helpers handle all of that too.
+
+An integration implements exactly one grant. Only use the device authorization grant when the service offers no authorization code grant; when it offers both, use the authorization code grant ([architecture discussion #1299](https://github.com/home-assistant/architecture/discussions/1299)).
+
+The client is public: requests carry only a client ID, never a secret. The integration ships the client ID in code, so users never enter credentials for it.
+
+### Application credentials for the device flow
+
+Add `application_credentials` to the `dependencies` in your manifest as usual, but implement these two functions in `application_credentials.py` instead of `async_get_authorization_server`:
+
+```python
+from homeassistant.components.application_credentials import (
+    DeviceFlowAuthorizationServer,
+    DeviceFlowClientCredential,
+)
+from homeassistant.core import HomeAssistant
+
+
+async def async_get_device_flow_authorization_server(
+    hass: HomeAssistant,
+) -> DeviceFlowAuthorizationServer:
+    """Return the authorization server."""
+    return DeviceFlowAuthorizationServer(
+        device_authorization_url="https://example.com/oauth/device/code",
+        token_url="https://example.com/oauth/token",
+    )
+
+
+async def async_get_device_flow_client_credential(
+    hass: HomeAssistant,
+) -> DeviceFlowClientCredential:
+    """Return the public client."""
+    return DeviceFlowClientCredential(client_id="example-client-id")
+```
+
+`device_authorization_url` is where Home Assistant requests the device and user codes. `token_url` is where it polls for the token, and refreshes it later. A platform implements one grant, never both.
+
+### The device flow config flow
+
+Extend `AbstractOAuth2DeviceFlowHandler` instead of `AbstractOAuth2FlowHandler`. It requests the codes, shows the code and the verification URL, and polls until the user has approved, slowing down when the service asks for it. The progress text is shared between all integrations, so you do not add any strings for it:
+
+```python
+import logging
+from typing import Any
+
+from homeassistant.helpers import config_entry_oauth2_flow
+
+from .const import DOMAIN
+
+
+class OAuth2FlowHandler(
+    config_entry_oauth2_flow.AbstractOAuth2DeviceFlowHandler, domain=DOMAIN
+):
+    """Handle the OAuth 2.0 device flow of Example."""
+
+    DOMAIN = DOMAIN
+
+    @property
+    def logger(self) -> logging.Logger:
+        """Return the logger."""
+        return logging.getLogger(__name__)
+
+    @property
+    def extra_authorize_data(self) -> dict[str, Any]:
+        """Return extra parameters for the device authorization request."""
+        return {"scope": "read write offline_access"}
+```
+
+When the user has approved, the helper calls `async_oauth_create_entry` with the data, exactly like the authorization code flow. Override it in the same way to set a unique ID and to [handle reauthentication](#reauthentication).
+
+Everything after the login also works the same: create an `OAuth2Session` in `async_setup_entry`, and let the [errors](#errors) propagate. Two things are specific to the device flow:
+
+- A token without `expires_in` is treated as non-expiring, so services that issue permanent tokens work with `OAuth2Session`.
+- Refreshing a token without a `refresh_token` raises `ConfigEntryAuthFailed`, which starts reauthentication.
+
+## Make authenticated requests
 
 在 `async_setup_entry` 中创建一个 `OAuth2Session`。它会保持令牌有效，并将刷新后的令牌存储在配置条目（config entry）中：
 

@@ -114,7 +114,9 @@ Marketplace 会在更新期间将该文件夹移开，更新后再放回原处�
 
 两者都必须通过才能[进入目录](/marketplace/guides/catalog/)。
 
-## 跟上 Home Assistant 的步伐
+Run your own tests there too. The `pytest-homeassistant` package gives you the same test fixtures and helpers as core. See [test a custom integration](/marketplace/guides/testing/).
+
+## Keep up with Home Assistant
 
 core 中的更改可能会破坏自定义集成。对自定义集成所使用的 core 内容（如辅助元素（helper）、常量和实体属性）的更改，会先被弃用 12 个月，并在[博客](/blog/)上公布。[弃用政策](/core/development/deprecating/#developer-facing-deprecations)中有详细信息。针对[测试版](/releases/)测试你的集成，当某个发布版本需要更新的 Home Assistant 时，在 `hacs.json` 中设置 `homeassistant`。参见[发布与更新](/marketplace/guides/releases/)。
 

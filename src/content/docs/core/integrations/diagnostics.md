@@ -59,11 +59,11 @@ async def async_get_device_diagnostics(
 
 要包含设备或实体（entity）注册表条目，请使用 `homeassistant.components.diagnostics` 中的 `device_entry_as_dict` 或 `entity_entry_as_dict` 对其进行转换。它们会省略条目的内部字段。
 
-### Redact repair issues
+### 遮蔽修复问题
 
-The download also includes every [repair issue](/core/integrations/repairs/) of your integration, not only those of the config entry or device. Every issue is exported with its metadata, like its `issue_id`, `domain`, `config_entry_id`, `created` and `dismissed_version`. For a [persistent](/core/integrations/repairs/#persistence) issue, the export also includes its `translation_placeholders` and `data`, and more metadata such as its `severity` and `translation_key`. Your diagnostics functions don't return the issues, so the keys they redact don't apply to them.
+下载内容还会包含您集成的每一个[修复问题（repair issue）](/core/integrations/repairs/)，而不仅仅是配置条目或设备的修复问题。每个问题都会连同其元数据一起导出，例如其 `issue_id`、`domain`、`config_entry_id`、`created` 和 `dismissed_version`。对于[持久性（persistent）](/core/integrations/repairs/#persistence)问题，导出内容还会包含其 `translation_placeholders` 和 `data`，以及更多元数据，例如其 `severity` 和 `translation_key`。您的诊断函数不会返回这些问题，因此它们所遮蔽的键不会应用于这些问题。
 
-To redact the issues, list the keys in `ISSUE_KEYS_TO_REDACT` in `diagnostics.py`. Home Assistant passes the `translation_placeholders` and `data` of every issue of your integration through `async_redact_data` with these keys, in both config entry and device diagnostics:
+要遮蔽这些问题，请在 `diagnostics.py` 中的 `ISSUE_KEYS_TO_REDACT` 中列出这些键。Home Assistant 会使用这些键，通过 `async_redact_data` 处理您集成中每个问题的 `translation_placeholders` 和 `data`，在配置条目诊断和设备诊断中都是如此：
 
 ```python title="diagnostics.py"
 from homeassistant.const import CONF_HOST
@@ -71,8 +71,8 @@ from homeassistant.const import CONF_HOST
 ISSUE_KEYS_TO_REDACT = {CONF_HOST, "config"}
 ```
 
-Other fields of an issue, like its `issue_id`, are never redacted, so don't put sensitive data in them.
+问题的其他字段，例如其 `issue_id`，永远不会被遮蔽，因此不要在其中放置敏感数据。
 
-## Test diagnostics
+## 测试诊断
 
 使用快照（snapshot）来测试输出，这样对输出的更改就会在代码审查中显现出来。`tests/components/diagnostics` 中的测试辅助函数 `get_diagnostics_for_config_entry` 和 `get_diagnostics_for_device` 会返回用户将要下载的内容。请参阅[快照测试](/core/development/tests/#snapshot-tests)。

@@ -513,6 +513,6 @@ def update_issues(hass: HomeAssistant) -> None:
 
 Home Assistant 会记住重启后的每个问题，无论是否持久，以及用户是否忽略了它。当您的集成在重启后再次创建非持久问题时，它仍然被忽略。从未再次创建的问题会留在问题注册表中，不显示，直到被删除。[刷新](#refresh-a-set-of-issues)也会清理这些问题。
 
-Users can also ignore an issue. It stays ignored, also across restarts, until it is deleted and created again. That is why you should only delete an issue when the problem is gone.
+用户也可以忽略问题。它会保持被忽略状态，跨重启也是如此，直到它被删除并再次创建。这就是为什么您只应在问题消失时才删除问题。
 
-The `translation_placeholders` and `data` of a persistent issue are also included in the [diagnostics](/core/integrations/diagnostics/) of your integration. If they can hold sensitive data, [redact them](/core/integrations/diagnostics/#redact-repair-issues) with `ISSUE_KEYS_TO_REDACT`.
+持久问题的 `translation_placeholders` 和 `data` 也会包含在您集成的[诊断](/core/integrations/diagnostics/)中。如果它们可能包含敏感数据，请使用 `ISSUE_KEYS_TO_REDACT` [对它们进行脱敏](/core/integrations/diagnostics/#redact-repair-issues)。

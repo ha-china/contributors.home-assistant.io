@@ -1,38 +1,38 @@
 ---
-title: Test a custom integration
-description: Use the pytest-homeassistant package to test your custom integration with the same fixtures and helpers as core.
-sidebarLabel: Testing integrations
+title: 测试自定义集成
+description: 使用 pytest-homeassistant 包，以与核心相同的 fixtures 和辅助函数来测试你的自定义集成。
+sidebarLabel: 测试集成
 order: 1.5
 ---
 
-Integrations in core are tested with a set of pytest fixtures and helpers: a `hass` fixture that starts Home Assistant, `MockConfigEntry`, fixture file loaders, snapshot helpers, and more. Core publishes these as a separate package, `pytest-homeassistant`, so you can test your [custom integration](/glossary/custom-integration/) the same way, in its own repository.
+核心中的集成使用一组 pytest fixtures 和辅助函数进行测试：启动 Home Assistant 的 `hass` fixture、`MockConfigEntry`、fixture 文件加载器、快照辅助函数等等。核心将这些发布为一个单独的包 `pytest-homeassistant`，这样你就可以在自己的仓库中，以同样的方式测试你的[自定义集成](/glossary/custom-integration/)。
 
-How to write good tests, with fixtures, mocks, and snapshots, is the same as in core. See [writing tests](/core/development/tests/). This page covers what you need to set it up outside core.
+如何编写好的测试（使用 fixtures、mock 和快照），与核心中相同。请参阅[编写测试](/core/development/tests/)。本页介绍在核心之外进行设置所需的内容。
 
-## Install the package
+## 安装该包
 
-Add `pytest-homeassistant` to the test dependencies of your repository. In a virtual environment:
+将 `pytest-homeassistant` 添加到你的仓库的测试依赖中。在虚拟环境中：
 
 ```shell
 uv pip install pytest-homeassistant
 ```
 
-The package has the same version number as Home Assistant, and every release of it depends on exactly that release of Home Assistant. So pick the version of `pytest-homeassistant` that matches the Home Assistant version you want to test against, and upgrade them together:
+该包的版本号与 Home Assistant 相同，并且它的每个发行版都精确依赖该版本的 Home Assistant。因此，请选择与你想要测试的 Home Assistant 版本相匹配的 `pytest-homeassistant` 版本，并将它们一起升级：
 
 ```text title="requirements_test.txt"
 pytest-homeassistant==2026.11.1
 ```
 
-The pytest plugin loads by itself once the package is installed. You do not need to add anything to a `conftest.py` for it.
+安装该包后，pytest 插件会自动加载。你无需在 `conftest.py` 中添加任何内容。
 
-Some helpers need extra packages. Install the `bluetooth`, `infrared`, or `radio-frequency` extra when you use those helpers, like `pytest-homeassistant[bluetooth]`. The libraries your own integration uses are not included: install them yourself.
+某些辅助函数需要额外的包。当你使用这些辅助函数时，请安装 `bluetooth`、`infrared` 或 `radio-frequency` extra，例如 `pytest-homeassistant[bluetooth]`。你自己的集成所使用的库不包含在内：请自行安装它们。
 
 > [!WARNING]
-> Do not install `pytest-homeassistant` together with `pytest-homeassistant-custom-component`. Both provide the same fixtures. If you used that package before, see [migrate from pytest-homeassistant-custom-component](#migrate-from-pytest-homeassistant-custom-component).
+> 不要将 `pytest-homeassistant` 与 `pytest-homeassistant-custom-component` 一起安装。两者提供相同的 fixtures。如果你以前使用过那个包，请参阅[从 pytest-homeassistant-custom-component 迁移](#migrate-from-pytest-homeassistant-custom-component)。
 
-## Configure pytest
+## 配置 pytest
 
-Add this pytest configuration to the `pyproject.toml` of your repository:
+将以下 pytest 配置添加到你的仓库的 `pyproject.toml` 中：
 
 ```toml title="pyproject.toml"
 [tool.pytest.ini_options]
@@ -44,11 +44,11 @@ pythonpath = ["."]
 testpaths = ["tests"]
 ```
 
-- `asyncio_mode` and `asyncio_default_fixture_loop_scope` let your tests be `async` functions without a marker.
-- `-p no:respx` only turns off the pytest plugin of respx. The HTTP mocks of the package still use respx.
-- `pythonpath = ["."]` makes the `custom_components` folder in the root of your repository importable.
+- `asyncio_mode` 和 `asyncio_default_fixture_loop_scope` 让你的测试无需标记即可成为 `async` 函数。
+- `-p no:respx` 仅关闭 respx 的 pytest 插件。该包的 HTTP mock 仍然使用 respx。
+- `pythonpath = ["."]` 使你的仓库根目录中的 `custom_components` 文件夹可被导入。
 
-With that, a repository looks like this:
+这样，一个仓库看起来像这样：
 
 ```text
 custom_components/my_integration/__init__.py
@@ -60,11 +60,11 @@ tests/fixtures/status.json
 pyproject.toml
 ```
 
-## Write a test
+## 编写测试
 
-Tests ask for fixtures like `hass` by name, and import helpers from `pytest_homeassistant`. The `hass` fixture loads custom integrations by default, so Home Assistant finds yours in `custom_components/`.
+测试按名称请求诸如 `hass` 之类的 fixtures，并从 `pytest_homeassistant` 导入辅助函数。`hass` fixture 默认加载自定义集成，因此 Home Assistant 会在 `custom_components/` 中找到你的集成。
 
-This test sets up a config entry, checks that it loaded, and unloads it again:
+此测试设置一个配置条目，检查它是否已加载，然后再次卸载它：
 
 ```python title="tests/test_init.py"
 """Test the setup of My integration."""
@@ -92,26 +92,26 @@ async def test_load_unload(hass: HomeAssistant) -> None:
     assert entry.state is ConfigEntryState.NOT_LOADED
 ```
 
-In a real test, you also mock the library your integration uses, so the test does not talk to a device. See [fixtures and mocking](/core/development/tests/#fixtures-and-mocking).
+在真实的测试中，你还会 mock 你的集成所使用的库，这样测试就不会与设备通信。请参阅 [fixtures 和 mock](/core/development/tests/#fixtures-and-mocking)。
 
-Run your tests with `pytest`.
+使用 `pytest` 运行你的测试。
 
-## Fixture files and snapshots
+## Fixture 文件和快照
 
-Load sample data with the helpers in `pytest_homeassistant.common`, like `load_fixture`, `load_json_object_fixture`, and their `async_` versions. They read from `tests/fixtures/` by default:
+使用 `pytest_homeassistant.common` 中的辅助函数加载示例数据，例如 `load_fixture`、`load_json_object_fixture` 及其 `async_` 版本。它们默认从 `tests/fixtures/` 读取：
 
 ```python
 data = await async_load_json_object_fixture(hass, "status.json", DOMAIN)
 ```
 
-When you pass the domain, like above, the helpers look in `tests/components/<domain>/fixtures/` if that folder exists, and in `tests/fixtures/` if not. So both the layout of core and a flat `tests/` folder work.
+当你像上面那样传入 domain 时，如果 `tests/components/<domain>/fixtures/` 文件夹存在，辅助函数会在其中查找；如果不存在，则在 `tests/fixtures/` 中查找。因此，核心的布局和扁平的 `tests/` 文件夹都可以使用。
 
-Two settings change where the package looks. Set them in the same `[tool.pytest.ini_options]` section, relative to the root of your project:
+有两个设置会改变该包的查找位置。在同一个 `[tool.pytest.ini_options]` 部分中设置它们，相对于你的项目根目录：
 
-- `ha_test_root`: the folder with your tests, `tests` by default.
-- `ha_test_config_dir`: the configuration folder the `hass` fixture uses.
+- `ha_test_root`：包含你的测试的文件夹，默认为 `tests`。
+- `ha_test_config_dir`：`hass` fixture 使用的配置文件夹。
 
-A test that needs its own writable configuration folder overrides the `hass_config_dir` fixture, and returns `hass_tmp_config_dir`. That copies the shared configuration if there is one, or gives an empty temporary folder:
+需要自己可写配置文件夹的测试会覆盖 `hass_config_dir` fixture，并返回 `hass_tmp_config_dir`。如果有共享配置，它会复制该配置；否则会提供一个空的临时文件夹：
 
 ```python title="tests/conftest.py"
 import pytest
@@ -123,27 +123,27 @@ def hass_config_dir(hass_tmp_config_dir: str) -> str:
     return hass_tmp_config_dir
 ```
 
-Snapshots work as in core: they are stored in a `snapshots/` folder next to the test that makes them. Run `pytest --snapshot-update` to create or update them.
+快照的工作方式与核心中相同：它们存储在生成它们的测试旁边的 `snapshots/` 文件夹中。运行 `pytest --snapshot-update` 来创建或更新它们。
 
-## What the package contains
+## 该包包含的内容
 
-The modules you are most likely to use:
+你最可能使用的模块：
 
-- `pytest_homeassistant.common`: helpers like `MockConfigEntry`, fixture file loaders, `async_fire_time_changed`, `async_mock_service`, and `snapshot_platform`.
-- `pytest_homeassistant.components.common`: shared checks for entities, platforms, and integration behavior.
-- `pytest_homeassistant.components.diagnostics`: request the [diagnostics](/core/integrations/diagnostics/) of your integration or a device.
-- `pytest_homeassistant.components.repairs`: list repair issues, and start and finish repair flows.
-- `pytest_homeassistant.test_util.aiohttp`: mock HTTP responses and client sessions.
-- `pytest_homeassistant.typing`: types for the fixtures, like `ClientSessionGenerator` and `WebSocketGenerator`.
+- `pytest_homeassistant.common`：诸如 `MockConfigEntry`、fixture 文件加载器、`async_fire_time_changed`、`async_mock_service` 和 `snapshot_platform` 之类的辅助函数。
+- `pytest_homeassistant.components.common`：针对实体、平台和集成行为的共享检查。
+- `pytest_homeassistant.components.diagnostics`：请求你的集成或设备的[诊断](/core/integrations/diagnostics/)。
+- `pytest_homeassistant.components.repairs`：列出修复问题，以及启动和完成修复流程。
+- `pytest_homeassistant.test_util.aiohttp`：mock HTTP 响应和客户端会话。
+- `pytest_homeassistant.typing`：fixtures 的类型，例如 `ClientSessionGenerator` 和 `WebSocketGenerator`。
 
-There are also modules for Bluetooth, MQTT, the recorder, infrared, and radio frequency. The fixtures themselves, like `hass`, `entity_registry`, `device_registry`, and `hass_ws_client`, come from the plugin, so you never import them. The [README of the package](https://github.com/home-assistant/core/tree/dev/packages/pytest-homeassistant) lists every module.
+还有用于 Bluetooth、MQTT、recorder、infrared 和 radio frequency 的模块。fixtures 本身，例如 `hass`、`entity_registry`、`device_registry` 和 `hass_ws_client`，来自插件，因此你永远不需要导入它们。[该包的 README](https://github.com/home-assistant/core/tree/dev/packages/pytest-homeassistant) 列出了每个模块。
 
-## Migrate from pytest-homeassistant-custom-component
+## 从 pytest-homeassistant-custom-component 迁移
 
-Before core published its own package, many custom integrations used the community package `pytest-homeassistant-custom-component`. To move over:
+在核心发布自己的包之前，许多自定义集成使用社区包 `pytest-homeassistant-custom-component`。要迁移：
 
-1. Replace `pytest-homeassistant-custom-component` with `pytest-homeassistant` in your test dependencies.
-2. Change imports from `pytest_homeassistant_custom_component` to `pytest_homeassistant`.
-3. Remove the autouse fixture that requests `enable_custom_integrations`, if you have one. The `hass` fixture loads custom integrations by default now.
+1. 在你的测试依赖中，将 `pytest-homeassistant-custom-component` 替换为 `pytest-homeassistant`。
+2. 将导入从 `pytest_homeassistant_custom_component` 改为 `pytest_homeassistant`。
+3. 如果你有请求 `enable_custom_integrations` 的 autouse fixture，请将其移除。现在 `hass` fixture 默认加载自定义集成。
 
-The fixtures you already use, like `hass`, `enable_custom_integrations`, the registry, HTTP, recorder, and snapshot fixtures, keep their names.
+你已经在使用的 fixtures，例如 `hass`、`enable_custom_integrations`、registry、HTTP、recorder 和快照 fixtures，都保留其名称。

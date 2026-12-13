@@ -69,7 +69,7 @@ TO_REDACT = {CONF_API_KEY, CONF_PASSWORD, "serial_number"}
 return {"entry_data": async_redact_data(entry.data, TO_REDACT)}
 ```
 
-Think beyond passwords: tokens, coordinates, addresses, names, email addresses, and serial numbers. The repair issues of your integration end up in diagnostics too: [redact them](/core/integrations/diagnostics/#redact-repair-issues) with `ISSUE_KEYS_TO_REDACT`. See [diagnostics](/core/integrations/diagnostics/) for the full picture, including tests.
+要想到的不只是密码：令牌、坐标、地址、姓名、电子邮件地址和序列号。你的集成的修复问题也会出现在诊断信息中：使用 `ISSUE_KEYS_TO_REDACT` [对它们进行脱敏](/core/integrations/diagnostics/#redact-repair-issues)。完整内容（包括测试）请参见[诊断信息](/core/integrations/diagnostics/)。
 
 ### 避免在日志中泄露秘密
 

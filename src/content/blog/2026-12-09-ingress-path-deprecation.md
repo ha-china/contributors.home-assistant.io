@@ -1,6 +1,6 @@
 ---
-title: "X-Ingress-Path is deprecated in favor of X-Forwarded-Prefix"
-description: "If your app uses ingress, you may need to update it. Home Assistant 2026.12 adds the X-Forwarded-Prefix header and deprecates X-Ingress-Path, which will be removed in Home Assistant 2027.12."
+title: "X-Ingress-Path 已弃用，改用 X-Forwarded-Prefix"
+description: "如果你的应用使用 ingress，你可能需要更新它。Home Assistant 2026.12 新增了 X-Forwarded-Prefix 请求头，并弃用了 X-Ingress-Path，后者将在 Home Assistant 2027.12 中移除。"
 date: 2026-12-09
 authors:
   - Felipe Santos
@@ -8,37 +8,37 @@ areas:
   - apps
 ---
 
-If you develop an app that uses [ingress](/apps/guides/ingress/), you may need to update it. Since Home Assistant 2026.12, every ingress request has a new header, `X-Forwarded-Prefix`, that tells your app which path it is served under. Until now, apps usually got that path from `X-Ingress-Path`, which is deprecated and will be removed in Home Assistant 2027.12.
+如果你开发的应用使用了 [ingress](/apps/guides/ingress/)，你可能需要更新它。从 Home Assistant 2026.12 起，每个 ingress 请求都会带有一个新的请求头 `X-Forwarded-Prefix`，它告诉你的应用该应用是在哪个路径下提供服务的。在此之前，应用通常从 `X-Ingress-Path` 获取该路径，而该请求头已被弃用，并将在 Home Assistant 2027.12 中移除。
 
 <!--truncate-->
 
-## What the path is for
+## 该路径的用途
 
-With ingress, the browser opens your app under a path like `/api/hassio_ingress/<token>/`. That path, also called the prefix, is removed before the request reaches your app. When the browser asks for `/api/hassio_ingress/<token>/static/app.js`, your web server only sees `/static/app.js`.
+使用 ingress 时，浏览器会在类似 `/api/hassio_ingress/<token>/` 的路径下打开你的应用。该路径（也称为前缀）会在请求到达你的应用之前被移除。当浏览器请求 `/api/hassio_ingress/<token>/static/app.js` 时，你的 Web 服务器只会看到 `/static/app.js`。
 
-Relative URLs work without knowing the prefix. Your app does need it to build an absolute URL, for example for a redirect. The Supervisor generates a random token for each installed app, so you cannot hardcode the prefix. Home Assistant sends it in a header instead.
+相对 URL 无需知道前缀即可正常工作。但你的应用在构建绝对 URL 时（例如用于重定向）确实需要它。Supervisor 会为每个已安装的应用生成一个随机令牌，因此你无法硬编码该前缀。Home Assistant 改为通过请求头发送它。
 
-`X-Ingress-Path` is specific to Home Assistant, so apps have to handle it in their own code or proxy configuration. `X-Forwarded-Prefix` has the same value, and many web frameworks and reverse proxies can apply it for you, like Werkzeug with `ProxyFix(x_prefix=1)` or Spring Boot with `server.forward-headers-strategy=framework`.
+`X-Ingress-Path` 是 Home Assistant 特有的，因此应用必须在其自身代码或代理配置中处理它。`X-Forwarded-Prefix` 具有相同的值，并且许多 Web 框架和反向代理可以为你应用它，例如使用 `ProxyFix(x_prefix=1)` 的 Werkzeug，或使用 `server.forward-headers-strategy=framework` 的 Spring Boot。
 
-## Check if your app is affected
+## 检查你的应用是否受影响
 
-Search your app for `X-Ingress-Path`, including the configuration of its web server or proxy. It can also be spelled `HTTP_X_INGRESS_PATH`, as in Python WSGI and PHP, or `$http_x_ingress_path`, as in nginx.
+在你的应用中搜索 `X-Ingress-Path`，包括其 Web 服务器或代理的配置。它也可能写作 `HTTP_X_INGRESS_PATH`（如 Python WSGI 和 PHP 中），或 `$http_x_ingress_path`（如 nginx 中）。
 
-If you find it, continue with the next section.
+如果你找到了它，请继续阅读下一节。
 
-If you do not find it, your app can still be affected. Some software applies `X-Forwarded-Prefix` on its own once it is set up to trust a proxy, like Spring Boot with `server.forward-headers-strategy=framework`, Werkzeug with `ProxyFix(x_prefix=1)`, or Laravel and Symfony with trusted proxies. If your app runs such software behind its own proxy, like nginx, and that proxy rewrites paths, the software now gets a prefix it did not get before. The pages then point to the wrong URLs and fail to load. To keep the old behavior, remove the header in your proxy. In nginx:
+如果你没有找到它，你的应用仍可能受到影响。某些软件在配置为信任代理后，会自行应用 `X-Forwarded-Prefix`，例如使用 `server.forward-headers-strategy=framework` 的 Spring Boot、使用 `ProxyFix(x_prefix=1)` 的 Werkzeug，或配置了受信任代理的 Laravel 和 Symfony。如果你的应用在其自身的代理（如 nginx）后面运行这类软件，并且该代理会重写路径，那么该软件现在会收到一个它以前收不到的前缀。此时页面会指向错误的 URL 并加载失败。要保留旧行为，请在你的代理中移除该请求头。在 nginx 中：
 
 ```nginx
 proxy_set_header X-Forwarded-Prefix "";
 ```
 
-If neither applies, you do not need to change anything.
+如果以上两种情况都不适用，你无需做任何更改。
 
-## What to do
+## 该怎么做
 
-Read `X-Forwarded-Prefix` if it is available, and fall back to `X-Ingress-Path` if it is not. That way, your app keeps working on releases before 2026.12, and is ready for 2027.12.
+如果 `X-Forwarded-Prefix` 可用，就读取它；如果不可用，则回退到 `X-Ingress-Path`。这样，你的应用在 2026.12 之前的版本上仍能正常工作，同时也为 2027.12 做好了准备。
 
-In Python, for example:
+例如，在 Python 中：
 
 ```python
 prefix = (
@@ -48,7 +48,7 @@ prefix = (
 )
 ```
 
-In nginx, add this to the `http` block, and use `$ingress_prefix` where you now use `$http_x_ingress_path`:
+在 nginx 中，将以下内容添加到 `http` 块中，并在你现在使用 `$http_x_ingress_path` 的地方改用 `$ingress_prefix`：
 
 ```nginx
 map $http_x_forwarded_prefix $ingress_prefix {
@@ -57,21 +57,21 @@ map $http_x_forwarded_prefix $ingress_prefix {
 }
 ```
 
-If your framework or proxy already applies `X-Forwarded-Prefix`, make sure your own code only adds `X-Ingress-Path` when `X-Forwarded-Prefix` is missing. Otherwise, the prefix ends up in your URLs twice, like `/api/hassio_ingress/<token>/api/hassio_ingress/<token>/static/app.js`.
+如果你的框架或代理已经应用了 `X-Forwarded-Prefix`，请确保你自己的代码仅在 `X-Forwarded-Prefix` 缺失时才添加 `X-Ingress-Path`。否则，前缀会在你的 URL 中出现两次，例如 `/api/hassio_ingress/<token>/api/hassio_ingress/<token>/static/app.js`。
 
-## Before you trust X-Forwarded-Prefix
+## 在信任 X-Forwarded-Prefix 之前
 
-Releases before 2026.12 do not set `X-Forwarded-Prefix`, but they do pass it on when the client sends it. Your app must require 2026.12.0 in its `config.yaml` before it can trust the header:
+2026.12 之前的版本不会设置 `X-Forwarded-Prefix`，但当客户端发送它时，这些版本会将其传递下去。你的应用必须在其 `config.yaml` 中要求 2026.12.0，才能信任该请求头：
 
 ```yaml
 homeassistant: 2026.12.0
 ```
 
-From that release, Home Assistant replaces any `X-Forwarded-Prefix` the client sends. Your app can then trust it as much as `X-Ingress-Path`, as long as it only accepts connections from `172.30.32.2`, and you can remove the fallback.
+从该版本起，Home Assistant 会替换客户端发送的任何 `X-Forwarded-Prefix`。只要你的应用仅接受来自 `172.30.32.2` 的连接，你就可以像信任 `X-Ingress-Path` 一样信任它，并且可以移除回退逻辑。
 
-Users on an older release cannot update to a version of your app that requires 2026.12.0 until they update Home Assistant. If you want to keep supporting them for now, keep the fallback and do not rely on the value for anything security related.
+使用较旧版本的用户在更新 Home Assistant 之前，无法更新到要求 2026.12.0 的应用版本。如果你目前仍想继续支持他们，请保留回退逻辑，并且不要将该值用于任何与安全相关的事情。
 
-## Timeline
+## 时间线
 
-1. Home Assistant 2026.12 adds `X-Forwarded-Prefix` and deprecates `X-Ingress-Path` ([home-assistant/core#193747](https://github.com/home-assistant/core/pull/193747)).
-2. Home Assistant 2027.12 removes `X-Ingress-Path`.
+1. Home Assistant 2026.12 新增 `X-Forwarded-Prefix` 并弃用 `X-Ingress-Path`（[home-assistant/core#193747](https://github.com/home-assistant/core/pull/193747)）。
+2. Home Assistant 2027.12 移除 `X-Ingress-Path`。

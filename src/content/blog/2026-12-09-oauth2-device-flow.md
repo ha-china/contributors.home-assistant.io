@@ -1,6 +1,6 @@
 ---
-title: OAuth 2.0 device authorization grant
-description: The OAuth 2.0 helper now supports the device authorization grant (RFC 8628) for providers that offer no authorization code grant, and the implementation base classes were split per grant.
+title: OAuth 2.0 设备授权许可
+description: OAuth 2.0 辅助模块现在支持设备授权许可（RFC 8628），适用于不提供授权码许可的提供商，并且实现基类已按许可类型拆分。
 date: 2026-12-09
 authors:
   - Erwin Douna
@@ -8,17 +8,17 @@ areas:
   - core
 ---
 
-The OAuth 2.0 helper now supports the device authorization grant ([RFC 8628](https://www.rfc-editor.org/rfc/rfc8628)), next to the authorization code grant it already supported. With the device flow, Home Assistant requests a device code, shows the user a short code and a verification URL, and polls the provider until the user approves the request on another device.
+OAuth 2.0 辅助模块现在除了已支持的授权码许可之外，还支持设备授权许可（[RFC 8628](https://www.rfc-editor.org/rfc/rfc8628)）。使用设备流程时，Home Assistant 会请求设备码，向用户显示一个短码和一个验证 URL，并轮询提供商，直到用户在另一台设备上批准该请求。
 
-Use it only for providers that don't offer the authorization code grant. When a provider supports both, the authorization code grant is preferred, and an integration implements one grant, never both. This follows [architecture discussion #1299](https://github.com/home-assistant/architecture/discussions/1299).
+仅对不提供授权码许可的提供商使用此流程。当提供商同时支持两者时，优先使用授权码许可，并且一个集成只实现一种许可，绝不两者都实现。这遵循[架构讨论 #1299](https://github.com/home-assistant/architecture/discussions/1299)。
 
-Existing integrations don't need any changes. This is implemented in core [PR #161715](https://github.com/home-assistant/core/pull/161715).
+现有集成无需任何更改。此功能在 core 的 [PR #161715](https://github.com/home-assistant/core/pull/161715) 中实现。
 
-## Implementing the device flow
+## 实现设备流程
 
-### Application credentials platform
+### 应用程序凭据平台
 
-A device flow integration ships its own public client ID, so users never add application credentials for it, and it doesn't appear in the application credentials dialog. Instead of `async_get_authorization_server`, the platform implements two functions:
+设备流程集成自带公开的客户端 ID，因此用户无需为其添加应用程序凭据，它也不会出现在应用程序凭据对话框中。该平台不实现 `async_get_authorization_server`，而是实现两个函数：
 
 ```python
 """Application credentials platform for Example."""
@@ -47,11 +47,11 @@ async def async_get_device_flow_client_credential(
     return DeviceFlowClientCredential(client_id="example-public-client-id")
 ```
 
-`device_authorization_url` is the device authorization endpoint, where Home Assistant requests the device and user codes. A platform must implement both functions, and it can't also implement `async_get_authorization_server` or `async_get_auth_implementation`.
+`device_authorization_url` 是设备授权端点，Home Assistant 在此请求设备码和用户码。平台必须同时实现这两个函数，并且不能同时实现 `async_get_authorization_server` 或 `async_get_auth_implementation`。
 
-### Config flow
+### 配置流程
 
-The config flow extends `AbstractOAuth2DeviceFlowHandler`. Scopes and other parameters for the device authorization request go in `extra_authorize_data`:
+配置流程继承 `AbstractOAuth2DeviceFlowHandler`。设备授权请求的作用域和其他参数放在 `extra_authorize_data` 中：
 
 ```python
 """Config flow for Example."""
@@ -82,23 +82,23 @@ class OAuth2FlowHandler(
         return {"scope": "offline_access"}
 ```
 
-While Home Assistant waits for the user, the flow shows a progress step with the code and the verification URL. The text is shared between all integrations, so the integration adds no strings for it.
+在 Home Assistant 等待用户期间，流程会显示一个进度步骤，其中包含短码和验证 URL。该文本在所有集成之间共享，因此集成无需为其添加任何字符串。
 
-When the user has approved, the helper calls `async_oauth_create_entry`, exactly like the authorization code flow. The created config entry stores the token the same way, so `OAuth2Session` and token refresh work unchanged. Two things are specific to the device flow:
+当用户批准后，辅助模块会调用 `async_oauth_create_entry`，与授权码流程完全一致。创建的配置条目以相同方式存储令牌，因此 `OAuth2Session` 和令牌刷新可照常工作。有两处是设备流程特有的：
 
-- A token without `expires_in`, which some providers issue, is treated as non-expiring.
-- Refreshing a token without a `refresh_token` raises `ConfigEntryAuthFailed`, which starts reauthentication.
+- 没有 `expires_in` 的令牌（某些提供商会签发此类令牌）被视为永不过期。
+- 刷新没有 `refresh_token` 的令牌会引发 `ConfigEntryAuthFailed`，从而启动重新认证。
 
-## Changes to the OAuth 2.0 helper classes
+## OAuth 2.0 辅助类的变更
 
-`AbstractOAuth2Implementation` used to describe the authorization code grant only. It's now split:
+`AbstractOAuth2Implementation` 过去只描述授权码许可。现在它被拆分：
 
-- `AbstractOAuth2BaseImplementation` holds what every grant shares: `name`, `domain`, and token refresh.
-- `AbstractAuthorizationCodeImplementation` adds `async_generate_authorize_url` and `async_resolve_external_data`.
-- `DeviceFlowImplementation` implements the device authorization grant on top of the base class.
+- `AbstractOAuth2BaseImplementation` 包含所有许可共有的内容：`name`、`domain` 和令牌刷新。
+- `AbstractAuthorizationCodeImplementation` 增加了 `async_generate_authorize_url` 和 `async_resolve_external_data`。
+- `DeviceFlowImplementation` 在基类之上实现设备授权许可。
 
-`AbstractOAuth2Implementation` stays available as an alias of `AbstractAuthorizationCodeImplementation`, so implementations that subclass it keep working unchanged.
+`AbstractOAuth2Implementation` 仍作为 `AbstractAuthorizationCodeImplementation` 的别名提供，因此继承它的实现可照常工作，无需更改。
 
-The functions and classes that handle implementations of any grant are now typed with `AbstractOAuth2BaseImplementation`: `async_register_implementation`, `async_get_implementations`, `async_add_implementation_provider`, and `OAuth2Session`. `async_get_config_entry_implementation` also returns the base class now, since it serves both grants. Custom integrations that annotate these results with the old type may need to update their annotations to pass type checking, and code that calls authorization-code-specific methods such as `async_generate_authorize_url` on the result needs to narrow the type first; nothing changes at runtime.
+处理任意许可实现的函数和类现在使用 `AbstractOAuth2BaseImplementation` 作为类型：`async_register_implementation`、`async_get_implementations`、`async_add_implementation_provider` 和 `OAuth2Session`。`async_get_config_entry_implementation` 现在也返回基类，因为它同时服务于两种许可。使用旧类型标注这些结果的自定义集成可能需要更新其标注才能通过类型检查，而对这些结果调用授权码专用方法（如 `async_generate_authorize_url`）的代码需要先收窄类型；运行时没有任何变化。
 
-More details are in the [OAuth 2.0 documentation](/core/integrations/oauth2/#the-device-authorization-grant).
+更多详情请参阅 [OAuth 2.0 文档](/core/integrations/oauth2/#the-device-authorization-grant)。

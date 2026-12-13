@@ -7,9 +7,9 @@ order: 4.5
 
 core 中的每个集成都带有测试，对它的每次更改也都带有测试。测试证明你的更改有效，更重要的是，证明当明年有人更改其他内容时它仍然有效。本页面介绍如何编写这些测试。运行测试、检查覆盖率和更新快照的命令见[运行测试](/core/development/testing/)。
 
-The fixtures and helpers on this page come from `pytest-homeassistant`, a package in core that is also published on PyPI. A custom integration can use it to test in its own repository: see [test a custom integration](/marketplace/guides/testing/).
+本页面中的 fixture 和辅助函数来自 `pytest-homeassistant`，这是 core 中的一个包，同时也发布在 PyPI 上。自定义集成可以使用它在自己的仓库中进行测试：参见[测试自定义集成](/marketplace/guides/testing/)。
 
-## The test folder
+## 测试文件夹
 
 测试位于 `tests/components/<domain>/`，与所有其他集成的测试放在一起。AirGradient 集成的测试如下所示：
 
